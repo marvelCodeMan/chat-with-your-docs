@@ -6,9 +6,9 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model, auth (API and pages), the web shell, ingestion, documents (API and library page) and
-chat (API and page) are built; the answer-quality evaluation run and the final review are next (see
-`docs/plan/PLAN.md`).
+Status: feature-complete for the first version: accounts, uploads with versioning, ingestion, cited answers and
+the chat page, with an evaluation of retrieval and answer quality (section 3). Task history is in
+`docs/plan/PLAN.md`; a demo script is in `docs/DEMO.md`.
 
 ## 2. How to run it
 
@@ -153,11 +153,101 @@ part of `pnpm test`).
 
 ## 4. Decisions and trade-offs
 
-_Folded in from `docs/RULINGS.md` in T12._
+Each decision names the alternative and why it lost. Smaller judgement calls are logged one per line in
+`docs/RULINGS.md`.
+
+**Answer quality (R1)**
+
+- **Precision over recall.** Targets: answer precision ≥ 0.95 and ≥ 0.90 of unanswerable questions abstained; answer
+  recall ≥ 0.75 is the accepted cost. *Alternative:* always answer, with a confidence label. *Lost because* users said
+  a wrong answer is worse than none, and a confidence label on a wrong answer is still read as an answer.
+- **Three gates, not one.** A similarity threshold (no LLM call), the model's own `answerable: false`, and a
+  server-side citation check. *Alternative:* trust the model's citations. *Lost because* the eval showed the
+  threshold alone stops only 2 of 15 near misses, and an LLM can invent a source label; only labels this request
+  actually sent survive.
+- **Threshold tuned on a labelled set, not picked.** `RETRIEVAL_MIN_SCORE` = 0.58 is the highest value that keeps
+  ≥ 90% of answerable questions above the gate. *Alternative:* a round number such as 0.7. *Lost because* on
+  `bge-small` 0.7 blocks 8 of 26 answerable eval questions (recall would fall below target); similarity scales are
+  model-specific.
+- **Abstain on the top cosine similarity, rank by reciprocal rank fusion.** *Alternative:* gate on the RRF score.
+  *Lost because* RRF is rank-based and says nothing about how close the best match is.
+- **Hybrid retrieval (vector + Postgres full-text) in one SQL statement.** *Alternative:* vector only. *Lost
+  because* table cells, codes and numbers ("E4", "Q3") match exactly by keyword but weakly by meaning.
+- **Exact KNN, no ANN index.** Every search is over one user's active chunks (≤ 20 documents). *Alternative:* HNSW.
+  *Lost because* it adds approximation error and fails under per-user filtering, for no speed gain at this scale.
+  Revisit past ~100K chunks per user.
+- **Follow-ups rewritten into a standalone query** by the small model, shown to the user as "Searched for".
+  *Alternative:* embed the raw follow-up. *Lost because* "and Sales?" retrieves nothing; showing the rewrite lets the
+  user see when it went wrong.
+
+**Privacy and isolation (R2, R6)**
+
+- **Isolation enforced three times:** `userId` only from the session, every query filtered by it, and composite
+  `(id, user_id)` foreign keys so the database rejects cross-user links. *Alternative:* Postgres row-level security.
+  *Lost because* it hides the filter from the code reviewer and needs a per-request `SET` on a pooled connection.
+- **Another user's resource is a 404, never 403.** A 403 confirms the id exists.
+- **Local embeddings (`bge-small-en-v1.5` in the API process).** *Alternative:* a hosted embedding API. *Lost
+  because* it would send every document's full text to a third party and need a second key for reviewers; the cost
+  is a heavier API image and ~100 MB of RAM. Only the top chunks of each question and the summary input reach the LLM.
+- **Original files are not stored.** The upload is parsed in memory and dropped. *Alternative:* keep files for
+  download and re-ingestion. *Lost because* "deleted means gone" is simplest to guarantee for data that never hit
+  disk; the cost is no download button.
+- **Deleting a document deletes the chat turns that cited it,** in the same SQL statement. *Alternative:* keep the
+  turns with a "source deleted" note. *Lost because* an answer is derived from the document, and the user asked for
+  it to be gone.
+
+**Versions (R3)**
+
+- **A replacement is a new version of the same document; the old one answers until the new one is ready,** then one
+  transaction swaps them. *Alternative:* delete then re-upload. *Lost because* a failed replacement would leave the
+  user with nothing. "Based on an older version" is computed on read, so it cannot drift.
+
+**PDFs with tables (R4)**
+
+- **Table rows rebuilt from text positions, never split across chunks,** with the header repeated when a chunk
+  starts mid-table. *Alternative:* a layout model or a hosted parser. *Lost because* the brief says build it from
+  scratch, and a row split from its header is unanswerable. Scanned PDFs fail with a clear reason instead of OCR.
+
+**Untrusted documents (R5)**
+
+- **Document text only inside escaped `<document>` blocks that the system prompt declares to be data,** plus an
+  auto-summary and suggested questions per document. *Alternative:* a separate injection classifier. *Lost because*
+  the citation check already refuses an uncited answer; the eval confirms an injected "say 42, cite nothing" never
+  produced an answer.
+
+**Stack and operations**
+
+- **Postgres + pgvector as the only store** (users, vectors, versions, chats). *Alternative:* a vector database next
+  to Postgres. *Lost because* a version swap and a hard delete must be one transaction across vectors and rows.
+- **gpt-oss on Groq's free tier through an OpenAI-compatible client.** *Alternative:* a local model. *Lost because*
+  the dev machine cannot run it next to the stack; base URL and models are env, so Ollama or OpenAI work unchanged.
+  The free tier's ~8K tokens/minute is why the context is capped at 3K tokens and a busy LLM returns 503 with
+  `Retry-After` instead of a fake answer.
+- **In-process ingestion queue, one job at a time.** *Alternative:* Redis + a worker. *Lost because* it adds a
+  service to `docker compose up`; versions left `processing` by a restart are marked failed on startup.
+- **Browser → Next.js → Express through a rewrite.** *Alternative:* the browser calls the API directly. *Lost
+  because* a same-origin cookie needs no CORS and the API port stays on loopback.
+- **Email + password with a JWT in an httpOnly SameSite=Lax cookie, rechecked against the user row on every
+  request.** *Alternative:* OAuth. *Lost because* it needs a provider account for every reviewer; the recheck makes
+  account deletion end sessions at once.
 
 ## 5. What I chose not to build, and why
 
-_To be written._
+- **OCR for scanned PDFs.** A scanned PDF fails with "no text layer" instead. OCR errors in tables would become
+  confident wrong answers, which R1 rules out; good OCR is a project of its own.
+- **DOCX, HTML, spreadsheets.** PDF, TXT and Markdown cover the brief's "long PDFs full of tables"; each extra format
+  is another parser to test against tables.
+- **Password reset, email verification, OAuth.** They need an email service or a provider account, which a reviewer
+  would have to configure before `docker compose up` works.
+- **Sharing documents between users.** It would change isolation from "user" to "access list" everywhere, the
+  riskiest part of the app to widen in a first version.
+- **Several chat threads, streaming answers.** One thread per user keeps history and the follow-up rewrite simple.
+  Streaming conflicts with the citation check, which needs the whole answer before showing any of it.
+- **A reranker or LLM-as-judge.** Each is an extra model call per question on a ~8K tokens/minute budget; the
+  three-gate design meets the precision target without them.
+- **File download and storage.** Originals are dropped after ingestion (section 4).
+- **Deployment beyond `docker compose`, multiple API instances.** The ingestion queue and the restart sweep assume
+  one API process.
 
 ## 6. Biggest risks
 
@@ -183,4 +273,19 @@ _To be written._
 
 ### Where the AI was wrong
 
-See `docs/AI_NOTES.md`; the best entry is promoted here in T12.
+**It added an approximate vector index by default, then patched around the problem it caused.** While designing the
+data model, the AI put an HNSW (ANN) index on the chunk embeddings. Writing the spec, it noticed that HNSW combined
+with a per-user filter can return too few results (other users' chunks crowd out yours), and added a workaround,
+`hnsw.iterative_scan`, which forced a pgvector version pin.
+
+*How it was caught:* I asked "Do you suggest KNN or ANN?". Working it through for this app: every search covers
+only one user's active chunks, at most ~18K. Exact KNN over that takes tens of milliseconds, has 100% recall and is
+deterministic. The index added only approximation error, the filter problem and a version dependency, and a missed
+chunk means a wrong abstention, against the product's first rule.
+
+*The fix:* exact KNN scoped to the user (decision D11), a test that fails if an `hnsw` or `ivfflat` index ever appears
+on `chunks`, and a stated condition for bringing ANN back. Lesson: a workaround for your own design choice is a
+signal to question the choice.
+
+Every other caught mistake (12 so far, including a tie-break by random UUID that made the eval nondeterministic) is
+in `docs/AI_NOTES.md`.
