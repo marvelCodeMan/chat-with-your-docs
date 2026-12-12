@@ -17,6 +17,17 @@
 > modules not in the table: `rag/abstain.ts` (reasons + user text), `rag/answerOutput.ts` (answer schema),
 > `rag/snippet.ts` (Q11), `db/pgErrorCode.ts`. Test fakes: `FakeEmbedder.vectors` maps a text to a fixture vector.
 > The R6 flow test deletes through `documentsRepo.deleteWithCitingTurns`, because the documents API is T9.
+>
+> **As built (T10b):** the eval documents are built in memory by `eval/makeDocs.ts` (05's raw-PDF builder, no files
+> to keep in sync), plus a fifth, `building-notes.txt`, the injected document. Both runs are Vitest projects
+> (`vitest.eval.config.ts`, outside `pnpm test`), so their env is injected the way the test config does it: the
+> database is `chat_eval` on the server named by `DATABASE_URL`; the eval global setup creates it when missing (an
+> existing volume never re-runs `init.sql`), drops its schema and migrates. Ingestion in both runs uses the real
+> embedder and a fake summary LLM. Questions carry `goldRewrite` (follow-ups) and `evidence.versionNo` (the R3 check).
+> `eval:answers` clears the chat before each question that is not a follow-up, so only follow-ups are rewritten;
+> it paces calls to 6K tokens/minute and retries a 503 up to 5 times, waiting `Retry-After` (≤ 90 s). Keyword
+> ties in retrieval are broken by vector distance, not chunk id, so a re-ingested set ranks the same (the first two
+> eval runs differed). Evidence strings avoid `'`, which pdf.js decodes as `’` from the base-14 fonts.
 
 **Goal:** answer a question only from the caller's own active documents, with validated citations (document,
 page, snippet), or abstain honestly. Answer precision comes before recall, and both are measured on a labelled

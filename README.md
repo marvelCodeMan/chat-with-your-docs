@@ -29,6 +29,13 @@ pnpm test                     # shared + web + api unit + api integration
 pnpm verify                   # typecheck → lint → test (the pre-commit hook runs this)
 ```
 
+RAG evaluation (spec 06; not part of `pnpm test`; uses a separate `chat_eval` database it creates and resets):
+
+```bash
+pnpm --filter api eval:retrieval  # real embedding model, no LLM: recall, MRR, abstain-gate sweep (free)
+pnpm --filter api eval:answers    # real LLM: answer precision / recall / abstain rate (spends LLM quota)
+```
+
 Every environment variable is listed with a placeholder in `.env.example`.
 
 The embedding model (`bge-small-en-v1.5`, quantised) runs inside the API process and never downloads at runtime: the
@@ -92,6 +99,26 @@ part of `pnpm test`).
   not an answer. Questions are rate-limited per user (`CHAT_RATE_LIMIT_PER_MIN`) to protect the LLM quota. The log
   line per question carries ids, scores, counts, stage timings and token usage — never the question, query, answer or
   prompt.
+- **Evaluation:** `apps/api/eval/` holds a generated set of five documents (an HR policy in Markdown, a two-table
+  quarterly report PDF, a contract PDF in two versions where v2 changes the notice period and drops a clause, a
+  manual, and a document with a prompt injection) and 41 labelled questions: 26 answerable (facts, table cells, a
+  two-row comparison, prose answered from a table, three follow-ups) and 15 unanswerable (near misses such as Q4
+  when the table stops at Q3, the clause only v1 had, absent policies, out-of-domain). Results are in
+  `apps/api/eval/results/`. Retrieval run (real `bge-small-en-v1.5`, defaults `TOP_K` 8, `CONTEXT_TOKENS` 3000):
+
+  | Metric | Result | Target |
+  |---|---|---|
+  | Retrieval recall@context | 1.00 (26/26) | ≥ 0.90 |
+  | MRR (evidence chunk in fused order) | 1.00 | — |
+  | Gate pass rate, answerable, at 0.58 | 0.92 (24/26) | ≥ 0.90 |
+  | Gate block rate, unanswerable, at 0.58 | 0.13 (2/15) | — |
+  | Answer precision / unanswerable abstain rate / answer recall | not measured yet (`eval:answers`) | ≥ 0.95 / ≥ 0.90 / ≥ 0.75 |
+
+  `RETRIEVAL_MIN_SCORE` = 0.58 is step 1 of the tuning procedure: the highest threshold that still lets ≥ 90% of
+  answerable questions through. The set is small (7 chunks in all), so every question's context holds every chunk and
+  recall@context is easy here; the gate only stops clearly off-topic questions (≈ 0.46–0.49 similarity), while near
+  misses score as high as real questions (0.60–0.77). Precision on near misses therefore rests on the model's
+  `answerable: false` and the citation check, which `eval:answers` measures.
 - **Privacy boundary:** embeddings never leave the server. The summary input and the answer context (the top chunks)
   are sent to the configured LLM provider — Groq by default.
 
@@ -104,6 +131,10 @@ _Folded in from `docs/RULINGS.md` in T12._
 _To be written._
 
 ## 6. Biggest risks
+
+- **Near-miss questions pass the abstain gate.** On the eval set, questions about something the documents almost
+  cover (Q4 when the table has Q1–Q3, a clause from a replaced version) score as high as answerable ones, so the
+  similarity gate cannot stop them; the model's decline and the citation check are the real defence there.
 
 - **Spoofable client IP.** Next.js forwards a client-sent `X-Forwarded-For` to the API, so the per-IP limit on
   signup and login can be dodged. Per-account and per-user limits still cap password guessing on any one account,

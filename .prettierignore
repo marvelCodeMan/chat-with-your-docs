@@ -6,3 +6,4 @@ pnpm-lock.yaml
 docs/plan
 *.md
 .claude/worktrees
+apps/api/eval/results

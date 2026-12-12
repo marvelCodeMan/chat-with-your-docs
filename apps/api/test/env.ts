@@ -4,7 +4,7 @@ import { parseEnv } from 'node:util';
 
 const envFile = fileURLToPath(new URL('../../../.env', import.meta.url));
 
-function readEnvFile(): Record<string, string> {
+export function readEnvFile(): Record<string, string> {
   if (!existsSync(envFile)) return {};
   return Object.fromEntries(
     Object.entries(parseEnv(readFileSync(envFile, 'utf8'))).filter(

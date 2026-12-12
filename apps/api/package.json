@@ -10,6 +10,8 @@
     "migrate": "tsx src/db/migrateCli.ts",
     "fetch-model": "tsx src/scripts/fetchModel.ts",
     "smoke:embed": "tsx src/scripts/smokeEmbed.ts",
+    "eval:retrieval": "vitest run --config vitest.eval.config.ts eval/retrieval.eval.ts",
+    "eval:answers": "vitest run --config vitest.eval.config.ts eval/answers.eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -186,7 +186,7 @@ describe('parseEnv', () => {
   it('applies the RAG defaults from spec 06', () => {
     const config = parseEnv(minimal);
     expect(config.rag).toEqual({
-      minScore: 0.6,
+      minScore: 0.58,
       topK: 8,
       vectorK: 20,
       keywordK: 20,

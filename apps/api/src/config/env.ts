@@ -33,7 +33,7 @@ const EnvSchema = z
     LLM_TIMEOUT_MS: z.coerce.number().int().min(1).default(30_000),
     LLM_REASONING_EFFORT: z.enum(['low', 'medium', 'high']).optional(),
     EMBEDDING_CACHE_DIR: z.string().min(1).default(DEFAULT_EMBEDDING_CACHE_DIR),
-    RETRIEVAL_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.6),
+    RETRIEVAL_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.58),
     TOP_K: z.coerce.number().int().min(1).max(20).default(8),
     VECTOR_K: z.coerce.number().int().min(5).max(100).default(20),
     KEYWORD_K: z.coerce.number().int().min(5).max(100).default(20),

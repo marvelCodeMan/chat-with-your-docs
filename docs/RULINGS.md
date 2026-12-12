@@ -128,3 +128,15 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: chat history for the rewrite is read in parallel with the ready-document check, even though a user with no
   documents never uses it — CLAUDE.md: independent reads run in parallel — one wasted indexed read per question from
   a user without documents.
+- Ruling: the eval runs are Vitest projects (`vitest.eval.config.ts`) rather than `tsx` scripts — the config file
+  injects env exactly as the test config does, so `process.env` is still read only in `src/config` and `chat_eval` is
+  derived from `DATABASE_URL` instead of being a new variable — the reports print through Vitest (`silent: false`).
+- Ruling: keyword-half ties are ordered by vector distance, then id — short chunks often share a `ts_rank_cd` score,
+  and ordering ties by random UUIDs made two runs over the same text rank differently — none; the semantically closer
+  chunk winning a tie is also the better order.
+- Ruling: `RETRIEVAL_MIN_SCORE` defaults to 0.58, the step-1 result of the threshold procedure (highest threshold that
+  still lets ≥ 0.90 of answerable eval questions through) — the gate must not cost recall — step 2 (`eval:answers`)
+  may raise it; until it runs, precision rests on the model declining (the gate alone blocks 2 of 15 unanswerable).
+- Ruling: `eval:answers` clears the chat before every question that is not a follow-up — otherwise every question
+  after the first is rewritten against unrelated history, which spends quota and measures something users rarely do —
+  rewrites are exercised only by the three follow-up pairs.

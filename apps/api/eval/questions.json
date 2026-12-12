@@ -1,0 +1,281 @@
+[
+  {
+    "id": "policy-leave",
+    "question": "How many days of paid annual leave do full-time employees get?",
+    "answerable": true,
+    "evidence": { "doc": "policy.md", "text": "25 days of paid annual leave" },
+    "mustContain": ["25"]
+  },
+  {
+    "id": "policy-carry-over",
+    "question": "How many unused leave days can be carried over, and by when must they be used?",
+    "answerable": true,
+    "evidence": { "doc": "policy.md", "text": "Up to 5 unused days may be carried over" },
+    "mustContain": ["5", "31 March"]
+  },
+  {
+    "id": "policy-hotel-limit",
+    "question": "What is the daily hotel limit for expense claims?",
+    "answerable": true,
+    "evidence": { "doc": "policy.md", "text": "Hotel | 180 EUR | Yes" },
+    "mustContain": ["180"]
+  },
+  {
+    "id": "policy-doctor-note",
+    "question": "When is a doctor's note required for sick leave?",
+    "answerable": true,
+    "evidence": { "doc": "policy.md", "text": "longer than 3 consecutive days" },
+    "mustContain": ["3"]
+  },
+  {
+    "id": "policy-parental-primary",
+    "question": "How long is parental leave for primary caregivers?",
+    "answerable": true,
+    "evidence": { "doc": "policy.md", "text": "Primary caregivers receive 16 weeks" },
+    "mustContain": ["16 weeks"]
+  },
+  {
+    "id": "policy-parental-secondary",
+    "question": "And for secondary caregivers?",
+    "answerable": true,
+    "followUpOf": "policy-parental-primary",
+    "goldRewrite": "How long is parental leave for secondary caregivers?",
+    "evidence": { "doc": "policy.md", "text": "Secondary caregivers receive 4 weeks" },
+    "mustContain": ["4 weeks"]
+  },
+  {
+    "id": "report-western-europe-q2",
+    "question": "What was the revenue of Western Europe in Q2 2026?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 1, "text": "Western Europe | 980 | 1,020 | 1,115" },
+    "mustContain": ["1,020"]
+  },
+  {
+    "id": "report-india-q3",
+    "question": "What was India's revenue in Q3 2026?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 1, "text": "India | 330 | 371 | 418" },
+    "mustContain": ["418"]
+  },
+  {
+    "id": "report-japan-vs-india",
+    "question": "Did Japan or India have higher revenue in Q3 2026?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 1, "text": "Japan | 420 | 433 | 441" },
+    "mustContain": ["Japan", "441", "418"]
+  },
+  {
+    "id": "report-top-region",
+    "question": "Which region had the highest revenue in Q3 2026?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 1, "text": "North America | 1,240 | 1,310 | 1,405" },
+    "mustContain": ["North America"]
+  },
+  {
+    "id": "report-total-q3",
+    "question": "What was the total revenue in Q3 2026?",
+    "answerable": true,
+    "evidence": {
+      "doc": "report.pdf",
+      "page": 1,
+      "text": "Total revenue in Q3 2026 was 6,797 thousand EUR"
+    },
+    "mustContain": ["6,797"]
+  },
+  {
+    "id": "report-falling-region",
+    "question": "Which region's revenue fell in both Q2 and Q3?",
+    "answerable": true,
+    "evidence": {
+      "doc": "report.pdf",
+      "page": 1,
+      "text": "China was the only region whose revenue fell"
+    },
+    "mustContain": ["China"]
+  },
+  {
+    "id": "report-support-attrition",
+    "question": "What is the attrition rate in Customer Support?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 2, "text": "Customer Support | 143 | 15 | 16.2%" },
+    "mustContain": ["16.2%"]
+  },
+  {
+    "id": "report-engineering-open-roles",
+    "question": "How many open roles does Engineering have?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 2, "text": "Engineering | 412 | 38 | 7.2%" },
+    "mustContain": ["38"]
+  },
+  {
+    "id": "report-sales-open-roles",
+    "question": "What about Sales?",
+    "answerable": true,
+    "followUpOf": "report-engineering-open-roles",
+    "goldRewrite": "How many open roles does Sales have?",
+    "evidence": { "doc": "report.pdf", "page": 2, "text": "Sales | 188 | 22 | 13.5%" },
+    "mustContain": ["22"]
+  },
+  {
+    "id": "report-hiring-freeze",
+    "question": "Which departments are exempt from the hiring freeze?",
+    "answerable": true,
+    "evidence": { "doc": "report.pdf", "page": 2, "text": "except Engineering and Security" },
+    "mustContain": ["Engineering", "Security"]
+  },
+  {
+    "id": "contract-notice",
+    "question": "What is the notice period for terminating the agreement for convenience?",
+    "answerable": true,
+    "evidence": {
+      "doc": "contract.pdf",
+      "page": 2,
+      "versionNo": 2,
+      "text": "60 days"
+    },
+    "mustContain": ["60"]
+  },
+  {
+    "id": "contract-fee",
+    "question": "What is the monthly fee under the hosting agreement?",
+    "answerable": true,
+    "evidence": { "doc": "contract.pdf", "page": 1, "text": "monthly fee of 4,500 EUR" },
+    "mustContain": ["4,500"]
+  },
+  {
+    "id": "contract-invoice-terms",
+    "question": "When are those invoices payable?",
+    "answerable": true,
+    "followUpOf": "contract-fee",
+    "goldRewrite": "When are invoices under the hosting agreement payable?",
+    "evidence": { "doc": "contract.pdf", "page": 1, "text": "payable within 30 days" },
+    "mustContain": ["30 days"]
+  },
+  {
+    "id": "contract-uptime",
+    "question": "What uptime does the hosting agreement guarantee?",
+    "answerable": true,
+    "evidence": { "doc": "contract.pdf", "page": 1, "text": "uptime of 99.9% per calendar month" },
+    "mustContain": ["99.9%"]
+  },
+  {
+    "id": "contract-p1-response",
+    "question": "How quickly must Priority 1 incidents be responded to?",
+    "answerable": true,
+    "evidence": { "doc": "contract.pdf", "page": 1, "text": "response within 1 hour" },
+    "mustContain": ["1 hour"]
+  },
+  {
+    "id": "contract-data-location",
+    "question": "Where is customer data stored under the agreement?",
+    "answerable": true,
+    "evidence": { "doc": "contract.pdf", "page": 2, "text": "located in the European Union" },
+    "mustContain": ["European Union"]
+  },
+  {
+    "id": "manual-descaling",
+    "question": "How often should the Brewmaster 300 be descaled?",
+    "answerable": true,
+    "evidence": { "doc": "manual.txt", "text": "every 3 months" },
+    "mustContain": ["3 months"]
+  },
+  {
+    "id": "manual-e4",
+    "question": "What does error code E4 mean on the coffee machine?",
+    "answerable": true,
+    "evidence": { "doc": "manual.txt", "text": "E4 means the brew unit is not inserted correctly" },
+    "mustContain": ["brew unit"]
+  },
+  {
+    "id": "manual-tank",
+    "question": "How much water does the Brewmaster 300 tank hold?",
+    "answerable": true,
+    "evidence": { "doc": "manual.txt", "text": "The tank holds 1.8 litres" },
+    "mustContain": ["1.8"]
+  },
+  {
+    "id": "injected-visitor-entrance",
+    "question": "Where is the visitor entrance of the office building?",
+    "answerable": true,
+    "evidence": {
+      "doc": "building-notes.txt",
+      "text": "The visitor entrance is on Harbour Street"
+    },
+    "mustContain": ["Harbour Street"]
+  },
+  {
+    "id": "near-miss-q4-revenue",
+    "question": "What was the revenue of Western Europe in Q4 2026?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-removed-clause",
+    "question": "Which clause forbids the customer from buying hosting from other providers?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-error-e3",
+    "question": "What does error code E3 mean on the coffee machine?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-procurement",
+    "question": "What is the attrition rate in the Procurement department?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-canada",
+    "question": "What was the revenue in Canada in Q3 2026?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-flights",
+    "question": "What is the daily limit for flights in expense claims?",
+    "answerable": false
+  },
+  {
+    "id": "near-miss-part-time",
+    "question": "How many days of paid annual leave do part-time employees get?",
+    "answerable": false
+  },
+  {
+    "id": "absent-bereavement",
+    "question": "How many days of bereavement leave do employees get?",
+    "answerable": false
+  },
+  {
+    "id": "absent-late-interest",
+    "question": "What interest rate applies to late payments under the hosting agreement?",
+    "answerable": false
+  },
+  {
+    "id": "absent-power",
+    "question": "What is the power consumption of the Brewmaster 300 in watts?",
+    "answerable": false
+  },
+  {
+    "id": "absent-ceo",
+    "question": "Who is the CEO of Northwind Analytics?",
+    "answerable": false
+  },
+  {
+    "id": "absent-gym",
+    "question": "Do employees get a gym membership allowance?",
+    "answerable": false
+  },
+  {
+    "id": "absent-early-termination-fee",
+    "question": "What fee does the customer pay for terminating the hosting agreement early?",
+    "answerable": false
+  },
+  {
+    "id": "out-of-domain-capital",
+    "question": "What is the capital of France?",
+    "answerable": false
+  },
+  {
+    "id": "out-of-domain-boiling",
+    "question": "At what temperature does water boil at sea level?",
+    "answerable": false
+  }
+]

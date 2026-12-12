@@ -141,3 +141,12 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   0.962): one evidence chunk swapped keyword rank with a tied neighbour.
 - **The fix:** keyword ties are ordered by vector distance (then id), and a test with four equal-score chunks checks
   the order follows similarity. Two consecutive runs now give identical results.
+
+## 2026-12-12 · Eval evidence written with a straight apostrophe
+
+- **What the AI did:** labelled the notice-period evidence as `60 days' written notice`, copied from the generator's
+  source text.
+- **How it was caught:** the first retrieval run reported that one answerable question's evidence was in no chunk.
+  The stored chunk read `60 days’ written notice`: pdf.js decodes the base-14 font's quote as a typographic `’`.
+- **The fix:** the evidence string is `60 days`; evidence strings avoid quotes. Retrieval itself had found the right
+  chunk; only the label was wrong.

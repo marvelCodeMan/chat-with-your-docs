@@ -61,6 +61,8 @@ pnpm verify                     # typecheck → lint → test (the pre-commit ho
 pnpm --filter api migrate
 pnpm --filter api fetch-model   # embedding model into apps/api/.models (once; the Docker image bakes it in)
 pnpm --filter api smoke:embed   # manual check of the real embedding model
+pnpm --filter api eval:retrieval # RAG eval, real embedder, no LLM (chat_eval DB; not in pnpm test)
+pnpm --filter api eval:answers  # RAG eval with the real LLM; by hand, spends LLM quota
 ```
 Keep this list in sync with the real `package.json` scripts.
 
