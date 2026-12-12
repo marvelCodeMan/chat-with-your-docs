@@ -28,6 +28,7 @@
 > it paces calls to 6K tokens/minute and retries a 503 up to 5 times, waiting `Retry-After` (≤ 90 s). Keyword
 > ties in retrieval are broken by vector distance, not chunk id, so a re-ingested set ranks the same (the first two
 > eval runs differed). Evidence strings avoid `'`, which pdf.js decodes as `’` from the base-14 fonts.
+> Result: at 0.58, precision 0.96, unanswerable abstain rate 1.00, recall 0.85 (`eval/results/2026-12-12-*.json`).
 
 **Goal:** answer a question only from the caller's own active documents, with validated citations (document,
 page, snippet), or abstain honestly. Answer precision comes before recall, and both are measured on a labelled

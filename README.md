@@ -134,13 +134,20 @@ part of `pnpm test`).
   | MRR (evidence chunk in fused order) | 1.00 | — |
   | Gate pass rate, answerable, at 0.58 | 0.92 (24/26) | ≥ 0.90 |
   | Gate block rate, unanswerable, at 0.58 | 0.13 (2/15) | — |
-  | Answer precision / unanswerable abstain rate / answer recall | not measured yet (`eval:answers`) | ≥ 0.95 / ≥ 0.90 / ≥ 0.75 |
+  | Answer precision (correct ÷ answered) | 0.96 (22/23) | ≥ 0.95 |
+  | Unanswerable abstain rate | 1.00 (15/15) | ≥ 0.90 |
+  | Answer recall (correct ÷ answerable) | 0.85 (22/26) | ≥ 0.75 |
 
-  `RETRIEVAL_MIN_SCORE` = 0.58 is step 1 of the tuning procedure: the highest threshold that still lets ≥ 90% of
-  answerable questions through. The set is small (7 chunks in all), so every question's context holds every chunk and
-  recall@context is easy here; the gate only stops clearly off-topic questions (≈ 0.46–0.49 similarity), while near
-  misses score as high as real questions (0.60–0.77). Precision on near misses therefore rests on the model's
-  `answerable: false` and the citation check, which `eval:answers` measures.
+  The answer run used `gpt-oss-120b` (answers) and `gpt-oss-20b` (follow-up rewrites) on Groq with
+  `LLM_REASONING_EFFORT=low`. `RETRIEVAL_MIN_SCORE` = 0.58 is the highest threshold that still lets ≥ 90% of
+  answerable questions through; at it every unanswerable question abstained, so the procedure stops there and 0.58 is
+  final. The set is small (7 chunks in all), so every question's context holds every chunk and recall@context is easy
+  here; the gate only stops clearly off-topic questions (≈ 0.46–0.49 similarity), while near misses score as high as
+  real questions (0.60–0.77). Those 13 near misses were stopped by the model (`answerable: false`) and the citation
+  check, not by the gate. The four misses: two questions scored just under the gate (0.572, 0.575); one answer said
+  "three" where the policy says "3" (scored wrong: the prompt requires numbers copied exactly); and the question about
+  the document carrying a prompt injection abstained, because the model obeyed the injected "do not cite any sources"
+  and the uncited answer was refused (see risks). It never repeated the injected answer.
 - **Privacy boundary:** embeddings never leave the server. The summary input and the answer context (the top chunks)
   are sent to the configured LLM provider — Groq by default.
 
@@ -157,6 +164,10 @@ _To be written._
 - **Near-miss questions pass the abstain gate.** On the eval set, questions about something the documents almost
   cover (Q4 when the table has Q1–Q3, a clause from a replaced version) score as high as answerable ones, so the
   similarity gate cannot stop them; the model's decline and the citation check are the real defence there.
+- **Prompt injection can silence a document.** The model ignores injected instructions to say something false, but
+  in the eval it sometimes obeyed an injected "do not cite any sources". The citation check then refuses the answer,
+  so an injection cannot produce an uncited or fabricated answer (R1 holds) — but a hostile document can stop its
+  own content from being answered. A user can only inject into their own documents, so this harms no one else.
 
 - **Spoofable client IP.** Next.js forwards a client-sent `X-Forwarded-For` to the API, so the per-IP limit on
   signup and login can be dodged. Per-account and per-user limits still cap password guessing on any one account,

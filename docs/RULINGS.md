@@ -161,3 +161,9 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: turns answered on the chat page are appended locally instead of re-fetching the history — the POST already
   returns the stored turn, so a GET would only add a round trip — an `isOutdated` flag on an older turn can be stale
   until the next page load (it is computed on read).
+- Ruling: `RETRIEVAL_MIN_SCORE` stays at 0.58 after `eval:answers` (step 2) — at 0.58 the unanswerable abstain rate
+  is already 1.00 (precision 0.96, recall 0.85), so the procedure stops without raising it — two answerable
+  questions (0.572, 0.575) are lost to the gate; lowering it would let more near misses reach the model.
+- Ruling: the answer scored "three" against `mustContain: ["3"]` stays wrong — the answer prompt requires numbers
+  copied exactly, and loosening the scorer to number words would hide that the model broke the rule — precision and
+  recall read one answer lower than a human judge would.

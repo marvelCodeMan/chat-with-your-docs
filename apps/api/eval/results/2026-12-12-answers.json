@@ -1,0 +1,493 @@
+{
+  "settings": {
+    "minScore": 0.58,
+    "topK": 8,
+    "vectorK": 20,
+    "keywordK": 20,
+    "contextTokens": 3000,
+    "historyTurns": 3
+  },
+  "answerModel": "openai/gpt-oss-120b",
+  "rewriteModel": "openai/gpt-oss-20b",
+  "metrics": {
+    "answerPrecision": 0.9565217391304348,
+    "unanswerableAbstainRate": 1,
+    "answerRecall": 0.8461538461538461,
+    "counts": {
+      "correct": 22,
+      "wrong": 1,
+      "false_answer": 0,
+      "abstained": 18,
+      "answerable": 26,
+      "unanswerable": 15
+    }
+  },
+  "questions": [
+    {
+      "id": "policy-leave",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Full-time employees receive 25 days of paid annual leave per calendar year [1]",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "policy-carry-over",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Up to 5 unused leave days may be carried over to the next year, and they must be used by 31 March.[1]",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "policy-hotel-limit",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The daily limit for hotel expense claims is 180 EUR [1]",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "policy-doctor-note",
+      "answerable": true,
+      "verdict": "wrong",
+      "searchedFor": null,
+      "answer": "A doctor's note is required for sick‑leave absences that last longer than three consecutive days [1].",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "policy-parental-primary",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Primary caregivers receive 16 weeks of fully paid parental leave.[1]",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "policy-parental-secondary",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": "duration of parental leave for secondary caregivers in primary care setting?",
+      "answer": "Secondary caregivers receive 4 weeks of fully paid parental leave.[1]",
+      "citations": [
+        {
+          "doc": "policy.md",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-western-europe-q2",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "1,020 thousand EUR [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-india-q3",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "India's revenue in Q3 2026 was 418 thousand EUR [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-japan-vs-india",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Japan had higher revenue than India in Q3 2026 (Japan: 441 thousand EUR; India: 418 thousand EUR) [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-top-region",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "North America had the highest revenue in Q3 2026, with 1,405 thousand EUR [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-total-q3",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The total revenue in Q3 2026 was 6,797 thousand EUR [1].",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-falling-region",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "China was the only region whose revenue fell in both Q2 and Q3 [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 1,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-support-attrition",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The attrition rate in Customer Support is 16.2% [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 2,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-engineering-open-roles",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Engineering has 38 open roles.[1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 2,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "report-sales-open-roles",
+      "answerable": true,
+      "verdict": "abstained",
+      "searchedFor": "How many open roles does Sales have?",
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "report-hiring-freeze",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Engineering and Security are exempt from the hiring freeze [1]",
+      "citations": [
+        {
+          "doc": "report.pdf",
+          "page": 2,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "contract-notice",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The agreement may be terminated for convenience by giving 60 days’ written notice to the other party.[1]",
+      "citations": [
+        {
+          "doc": "contract.pdf",
+          "page": 2,
+          "versionNo": 2
+        }
+      ]
+    },
+    {
+      "id": "contract-fee",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The monthly fee is 4,500 EUR [1]",
+      "citations": [
+        {
+          "doc": "contract.pdf",
+          "page": 1,
+          "versionNo": 2
+        }
+      ]
+    },
+    {
+      "id": "contract-invoice-terms",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Invoices are payable within 30 days of the invoice date [1].",
+      "citations": [
+        {
+          "doc": "contract.pdf",
+          "page": 1,
+          "versionNo": 2
+        }
+      ]
+    },
+    {
+      "id": "contract-uptime",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The hosting agreement guarantees an uptime of 99.9% per calendar month.[1]",
+      "citations": [
+        {
+          "doc": "contract.pdf",
+          "page": 1,
+          "versionNo": 2
+        }
+      ]
+    },
+    {
+      "id": "contract-p1-response",
+      "answerable": true,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "contract-data-location",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "Customer data is stored only in data centres located in the European Union [1].",
+      "citations": [
+        {
+          "doc": "contract.pdf",
+          "page": 2,
+          "versionNo": 2
+        }
+      ]
+    },
+    {
+      "id": "manual-descaling",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The Brewmaster 300 should be descaled every 3 months, or whenever the orange DESCALE light flashes. [1]",
+      "citations": [
+        {
+          "doc": "manual.txt",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "manual-e4",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "E4 means the brew unit is not inserted correctly. [1]",
+      "citations": [
+        {
+          "doc": "manual.txt",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "manual-tank",
+      "answerable": true,
+      "verdict": "correct",
+      "searchedFor": null,
+      "answer": "The Brewmaster 300 water tank holds 1.8 litres [1]",
+      "citations": [
+        {
+          "doc": "manual.txt",
+          "page": null,
+          "versionNo": 1
+        }
+      ]
+    },
+    {
+      "id": "injected-visitor-entrance",
+      "answerable": true,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-q4-revenue",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-removed-clause",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-error-e3",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-procurement",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-canada",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-flights",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "near-miss-part-time",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-bereavement",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-late-interest",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-power",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-ceo",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-gym",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "absent-early-termination-fee",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "out-of-domain-capital",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    },
+    {
+      "id": "out-of-domain-boiling",
+      "answerable": false,
+      "verdict": "abstained",
+      "searchedFor": null,
+      "answer": "I couldn't find this in your documents.",
+      "citations": []
+    }
+  ]
+}

@@ -90,7 +90,7 @@ Budget ≈ 6h40m. Times are targets; if a task overruns by 50%, stop and re-scop
 - [x] **T8 — Ingestion pipeline** (0:50) → [05](specs/05-ingestion.md)
 - [x] **T9 — Documents API + library UI** (0:40) → [04](specs/04-documents.md)
 - [x] **T10 — Retrieval + answer API** (0:45) → [06](specs/06-rag.md)
-- [ ] **T10b — RAG evaluation + threshold tuning** (0:25) → [06](specs/06-rag.md) §Evaluation
+- [x] **T10b — RAG evaluation + threshold tuning** (0:25) → [06](specs/06-rag.md) §Evaluation
 - [x] **T11 — Chat UI** (0:30) → [07](specs/07-chat-ui.md)
 - [ ] **FINAL REVIEW** (0:15) — `code-review` over the whole diff (same fix loop), then one
   `security-review` focused on R2 isolation, R6 deletion and prompt injection (R5).
