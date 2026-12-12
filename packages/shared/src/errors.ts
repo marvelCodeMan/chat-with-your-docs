@@ -10,6 +10,9 @@ export const ERROR_CODES = [
   'INVALID_CREDENTIALS',
   'EMAIL_TAKEN',
   'RATE_LIMITED',
+  'SOURCES_CHANGED',
+  'LLM_BUSY',
+  'LLM_UNAVAILABLE',
 ] as const;
 
 export const ErrorCode = z.enum(ERROR_CODES);
