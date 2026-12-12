@@ -77,3 +77,9 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   baseline gap exceeds 1.44 × the font size — pdf.js gives no line height, and 1.2 is the usual single-spaced
   leading — a PDF with looser leading reads every line as its own paragraph; units stay whole either way, so only
   chunk packing changes.
+- Ruling: `SUMMARY_INPUT_TOKENS` is counted with the embedding tokenizer (the chunks' stored `token_count`), not the
+  LLM's — it is the count ingestion already has, and both are WordPiece/BPE-sized within ~15% for English — a
+  summary input can run ~15% over the intended LLM tokens; the 4000 budget leaves room under Groq's 8K/min.
+- Ruling: only LLM busy / unavailable / invalid-output errors make a summary "unavailable" (05 I14); any other error
+  from the summary step propagates and fails the version as `INTERNAL` — a bug must not hide behind "Summary
+  unavailable" — a summary-path bug costs a failed upload instead of a missing summary.
