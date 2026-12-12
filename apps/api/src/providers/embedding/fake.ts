@@ -22,22 +22,52 @@ function hashVector(text: string, dim: number): number[] {
   return values.map((value) => value / norm);
 }
 
+type Hold = { reached: Promise<void>; release: () => void };
+
 export class FakeEmbedder implements EmbeddingProvider {
   readonly dim: number;
   readonly documentInputs: string[][] = [];
   readonly queryInputs: string[] = [];
+  maxConcurrentDocuments = 0;
+  private concurrentDocuments = 0;
+  private pendingHold: { reach: () => void; released: Promise<void> } | null = null;
 
   constructor({ dim = EMBEDDING_DIM }: { dim?: number } = {}) {
     this.dim = dim;
+  }
+
+  holdNextDocuments(): Hold {
+    let reach = (): void => undefined;
+    let release = (): void => undefined;
+    const reached = new Promise<void>((resolve) => {
+      reach = resolve;
+    });
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.pendingHold = { reach, released };
+    return { reached, release };
   }
 
   countTokens(text: string): number {
     return text.split(/\s+/).filter(Boolean).length;
   }
 
-  embedDocuments(texts: string[]): Promise<number[][]> {
+  async embedDocuments(texts: string[]): Promise<number[][]> {
     this.documentInputs.push([...texts]);
-    return Promise.resolve(texts.map((text) => hashVector(text, this.dim)));
+    this.concurrentDocuments++;
+    this.maxConcurrentDocuments = Math.max(this.maxConcurrentDocuments, this.concurrentDocuments);
+    try {
+      const hold = this.pendingHold;
+      if (hold) {
+        this.pendingHold = null;
+        hold.reach();
+        await hold.released;
+      }
+      return texts.map((text) => hashVector(text, this.dim));
+    } finally {
+      this.concurrentDocuments--;
+    }
   }
 
   embedQuery(text: string): Promise<number[]> {

@@ -25,3 +25,33 @@ export async function deleteWithCitingTurns(
   );
   return rows[0]?.id ?? null;
 }
+
+export async function lockForActivation(
+  userId: string,
+  documentId: string,
+  client?: pg.PoolClient,
+): Promise<{ activeVersionId: string | null } | null> {
+  const { rows } = await queryerFor(client).query<{ activeVersionId: string | null }>(
+    `SELECT active_version_id AS "activeVersionId"
+       FROM documents
+      WHERE id = $1 AND user_id = $2
+      FOR UPDATE`,
+    [documentId, userId],
+  );
+  return rows[0] ?? null;
+}
+
+export async function setActiveVersion(
+  userId: string,
+  documentId: string,
+  versionId: string,
+  client?: pg.PoolClient,
+): Promise<boolean> {
+  const { rows } = await queryerFor(client).query(
+    `UPDATE documents SET active_version_id = $3
+      WHERE id = $1 AND user_id = $2
+      RETURNING id`,
+    [documentId, userId, versionId],
+  );
+  return rows.length > 0;
+}

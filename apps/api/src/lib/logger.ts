@@ -13,6 +13,14 @@ export type LogFields = {
   errorClass?: string;
   sqlState?: string;
   stack?: string;
+  versionId?: string;
+  documentId?: string;
+  sourceType?: string;
+  sizeBytes?: number;
+  pages?: number;
+  chunks?: number;
+  outcome?: string;
+  summary?: 'ok' | 'unavailable';
 };
 
 type Sink = (line: string) => void;

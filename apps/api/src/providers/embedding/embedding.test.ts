@@ -55,4 +55,33 @@ describe('FakeEmbedder', () => {
     expect(embedder.documentInputs).toEqual([['a', 'b']]);
     expect(embedder.queryInputs).toEqual(['q']);
   });
+
+  it('holds embedDocuments until released, and reports when it was reached', async () => {
+    const embedder = new FakeEmbedder();
+    const hold = embedder.holdNextDocuments();
+    let done = false;
+    const pending = embedder.embedDocuments(['a']).then(() => {
+      done = true;
+    });
+
+    await hold.reached;
+    await Promise.resolve();
+    expect(done).toBe(false);
+
+    hold.release();
+    await pending;
+    expect(done).toBe(true);
+  });
+
+  it('records the highest number of concurrent embedDocuments calls', async () => {
+    const embedder = new FakeEmbedder();
+    const hold = embedder.holdNextDocuments();
+    const first = embedder.embedDocuments(['a']);
+    await hold.reached;
+    const second = embedder.embedDocuments(['b']);
+    hold.release();
+    await Promise.all([first, second]);
+
+    expect(embedder.maxConcurrentDocuments).toBe(2);
+  });
 });

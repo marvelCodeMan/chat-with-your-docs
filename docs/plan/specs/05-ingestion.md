@@ -6,6 +6,13 @@
 > added to config here, with the provider. The PDF fixtures are built in memory by `test/fixtures/makePdf.ts` (same
 > raw-syntax approach, no files to keep in sync); the raw `/Encrypt` fixture makes pdf.js raise `PasswordException`, so
 > no `qpdf` file was needed. `failures.ts` landed with `extractPages`, which raises the I6/I7 codes.
+> The checkpoint read is `versionsRepo.findProcessing` (returns the document title, needed for the embedding input,
+> or `null`) instead of a boolean `isProcessing`. Inside the activation transaction the version is marked ready right
+> after the lock and before the chunk insert, so a version that stopped being `processing` writes nothing; the
+> statements are the same and atomic either way. The job reaches repositories through `ingestion/repos.ts`, which
+> tests override to force an activation failure. `parseDocument.ts` (source type → units) and `embedInBatches.ts`
+> are two small modules not in the table above. The startup check (model present, 384 dims) runs before the restart
+> sweep, both before `listen`.
 
 **Goal:** turn an uploaded file into page-numbered, table-aware, embedded chunks plus a summary and suggested
 questions. Then make it the document's active version in one transaction, or mark it `failed` with a reason a

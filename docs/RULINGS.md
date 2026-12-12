@@ -95,3 +95,11 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   "ignored build scripts" notice on install.
 - Ruling: a PDF that opens with 0 pages fails as `UNREADABLE`, not `NO_TEXT_LAYER` — pdf.js recovers some damaged
   files into an empty document, and "it looks scanned" would mislead — a genuinely empty PDF is called damaged.
+- Ruling: a document that parses into zero chunks (e.g. a text file of only Markdown separator rows) fails as
+  `UNREADABLE` — 04 already rejects blank files, so this is a damaged-content case — the message says "may be damaged"
+  for a file that is merely empty of content.
+- Ruling: a job that finds its version gone (document deleted, I17) ends with one info line, `outcome:
+  DOCUMENT_GONE`, instead of no end line — every job then has exactly one start and one end line — none.
+- Ruling: the API loads the embedding model at startup even though uploads (T9) are not wired yet — 05 I12 requires a
+  missing model to fail startup, and T9 reuses the loaded instance for the queue — ~1 s more startup and ~100 MB RAM
+  before any document exists.

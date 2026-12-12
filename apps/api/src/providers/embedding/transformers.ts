@@ -38,7 +38,7 @@ export async function loadTransformersEmbedder({
     extractor = await loadPipeline();
   } catch {
     throw new Error(
-      `Embedding model ${EMBEDDING_MODEL} is not in ${cacheDir}. Run \`pnpm --filter @chat/api fetch-model\` first.`,
+      `Embedding model ${EMBEDDING_MODEL} is not in ${cacheDir}. Run \`pnpm --filter api fetch-model\` first.`,
     );
   }
 

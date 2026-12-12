@@ -56,7 +56,23 @@ part of `pnpm test`).
   from one user survives in the tab.
 - **Logs:** JSON lines with ids, status codes and timings only; never emails, document text, questions or answers.
 
-_Ingestion, retrieval and the answer pipeline are described as they are built._
+- **Ingestion (R3, R4, R5):** an upload is parsed in-process by a FIFO queue that runs one job at a time (at most
+  `INGEST_QUEUE_MAX` waiting; beyond that the version fails at once with "server busy"). PDFs are read page by page
+  with unpdf; text items are grouped into lines by their position, and a line whose items sit a font-size or more apart
+  becomes a table row, cells joined with ` | `. Markdown tables become the same rows; TXT/MD have no page numbers.
+  Chunks are packed from whole units up to `CHUNK_TOKENS` (counted with the embedding model's tokenizer), never cross
+  a page, never split a row, and repeat the table header when they start mid-table. Each chunk is embedded locally
+  (`bge-small-en-v1.5`, title + content) and the document gets a summary and suggested questions from the LLM, with
+  its text inside an escaped `<document>` block the prompt declares untrusted. Activation is one transaction: lock the
+  document, mark the version ready, insert all chunks in one statement, switch the active version, delete the previous
+  version's chunks — so retrieval only ever sees one complete version. A scanned, encrypted, damaged or over-long PDF
+  fails with a reason the user can act on; a failed replacement leaves the old version active. If the LLM is busy or
+  down, the document is still ready, with "Summary unavailable". On restart, versions left `processing` are marked
+  interrupted (the file bytes were only in memory and are never stored).
+- **Privacy boundary:** embeddings never leave the server. The summary input (and, later, answer context) is sent to
+  the configured LLM provider — Groq by default.
+
+_Retrieval and the answer pipeline are described as they are built._
 
 ## 4. Decisions and trade-offs
 

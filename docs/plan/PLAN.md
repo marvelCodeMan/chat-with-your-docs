@@ -87,7 +87,7 @@ Budget ≈ 6h40m. Times are targets; if a task overruns by 50%, stop and re-scop
 - [x] **CHECKPOINT REVIEW 1** (0:10) — `code-review` over the diff so far. Sits here because schema,
   config, auth middleware and the DB helpers are what every later task builds on. Fix all findings
   in one wave; if ≥7 major findings, review again after the fixes.
-- [ ] **T8 — Ingestion pipeline** (0:50) → [05](specs/05-ingestion.md)
+- [x] **T8 — Ingestion pipeline** (0:50) → [05](specs/05-ingestion.md)
 - [ ] **T9 — Documents API + library UI** (0:40) → [04](specs/04-documents.md)
 - [ ] **T10 — Retrieval + answer API** (0:45) → [06](specs/06-rag.md)
 - [ ] **T10b — RAG evaluation + threshold tuning** (0:25) → [06](specs/06-rag.md) §Evaluation
