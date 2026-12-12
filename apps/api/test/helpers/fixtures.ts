@@ -1,5 +1,6 @@
-import { EMBEDDING_DIM } from '../../src/providers/embedding/dimension';
 import { pool } from '../../src/db/pool';
+import { vectorLiteral as literalOf } from '../../src/db/vectorLiteral';
+import { EMBEDDING_DIM } from '../../src/providers/embedding/dimension';
 
 type Status = 'processing' | 'ready' | 'failed';
 
@@ -54,7 +55,13 @@ export async function activate(documentId: string, versionId: string): Promise<v
 export function insertChunk(
   userId: string,
   versionId: string,
-  options: { ordinal?: number; page?: number | null; content?: string; dims?: number } = {},
+  options: {
+    ordinal?: number;
+    page?: number | null;
+    content?: string;
+    dims?: number;
+    embedding?: number[];
+  } = {},
 ): Promise<string> {
   return insertReturningId(
     `INSERT INTO chunks (version_id, user_id, ordinal, page, content, token_count, embedding)
@@ -65,7 +72,7 @@ export function insertChunk(
       options.ordinal ?? 0,
       options.page === undefined ? 1 : options.page,
       options.content ?? 'some chunk text',
-      vectorLiteral(options.dims),
+      options.embedding ? literalOf(options.embedding) : vectorLiteral(options.dims),
     ],
   );
 }
