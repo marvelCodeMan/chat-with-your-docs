@@ -61,3 +61,15 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   load", and the seam tests mock — none.
 - Ruling: `useAction.run` resolves `{ ok: true, value } | { ok: false }` instead of `value | undefined` — delete and
   logout return nothing on success, so `undefined` could not tell success from failure — none; one call site per action.
+- Ruling: login is also rate-limited per account (normalised email) and account deletion per user id, on top of the
+  per-IP limit — Next.js passes a client-sent `X-Forwarded-For` through, so the IP key is forgeable; account and user
+  keys are not — anyone can lock one account's logins for a minute by failing them; credential stuffing across many
+  accounts is only slowed per account.
+- Ruling: the cookie's `Secure` flag comes from a required `COOKIE_SECURE`, not `NODE_ENV` — compose runs production
+  code over plain HTTP, where a Secure cookie is silently dropped outside localhost — someone deploying behind HTTPS
+  must remember to set it to `true`.
+- Ruling: in test, `TEST_DATABASE_URL` must name a `*_test` database different from `DATABASE_URL` — global setup drops
+  its schema on every run, including from the pre-commit hook — a test database named otherwise must be renamed.
+- Ruling: compose publishes Postgres and the api on 127.0.0.1 only; web stays on all interfaces — the database
+  holds every tenant's data behind a placeholder-able password — reaching the api or db from another machine needs
+  an SSH tunnel.

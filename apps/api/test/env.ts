@@ -19,5 +19,6 @@ export function testEnv(): Record<string, string> {
     NODE_ENV: 'test',
     JWT_SECRET: 'test-only-jwt-secret-never-used-outside-tests',
     BCRYPT_COST: '4',
+    COOKIE_SECURE: 'false',
   };
 }

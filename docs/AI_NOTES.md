@@ -93,3 +93,19 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   dialog, 375 px, headers, account deletion). All passed; test accounts were deleted afterwards.
 - **Lesson:** a task is done when its spec's Acceptance list has been run against the composed app, and the
   container's image ID matches the fresh build.
+
+---
+
+**2026-12-12 · Auth hardening gaps found by Checkpoint Review 1**
+
+- **What the AI did:** in T3/T6 it set `trust proxy 1` and keyed the auth limiter on `req.ip`, assuming the Next.js
+  rewrite overwrites `X-Forwarded-For`; Next only fills it when absent, so a forged header gave every request a fresh
+  bucket. It also left `DELETE /api/auth/account` (a bcrypt password check) unlimited, tied the cookie's `Secure`
+  flag to `NODE_ENV` while compose serves production over HTTP, published Postgres and the api on all interfaces,
+  and let `pnpm test` drop the schema of whatever database `TEST_DATABASE_URL` named.
+- **How it was caught:** the planned code review; the bypass was then reproduced on the running stack (12 logins
+  with rotating `X-Forwarded-For`, no 429).
+- **The fix:** per-account and per-user limiters, a required `COOKIE_SECURE`, loopback-only ports, a `*_test` guard
+  in config, and a placeholder-secret check; each has a test.
+- **Lesson:** a header that crosses a proxy is client input unless the proxy provably overwrites it; read the
+  proxy's code before trusting it.

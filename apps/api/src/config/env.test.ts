@@ -7,6 +7,7 @@ const minimal = {
   DATABASE_URL: 'postgres://app:pw-value@localhost:5432/chat',
   JWT_SECRET: SECRET_32,
   LLM_API_KEY: 'llm-key-value',
+  COOKIE_SECURE: 'false',
 };
 
 function captureError(source: Record<string, string | undefined>): ConfigError {
@@ -82,6 +83,39 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...minimal, NODE_ENV: 'test', TEST_DATABASE_URL: testUrl }).databaseUrl).toBe(
       testUrl,
     );
+  });
+
+  it('refuses a TEST_DATABASE_URL that is not a separate *_test database', () => {
+    const test = { ...minimal, NODE_ENV: 'test' };
+    expect(captureError({ ...test, TEST_DATABASE_URL: minimal.DATABASE_URL }).variables).toEqual([
+      'TEST_DATABASE_URL',
+    ]);
+    expect(
+      captureError({ ...test, TEST_DATABASE_URL: 'postgres://app:pw@localhost:5432/chat_dev' })
+        .variables,
+    ).toEqual(['TEST_DATABASE_URL']);
+    expect(
+      captureError({
+        ...test,
+        DATABASE_URL: 'postgres://app:pw@localhost:5432/chat_test',
+        TEST_DATABASE_URL: 'postgres://app:pw@localhost:5432/chat_test',
+      }).variables,
+    ).toEqual(['TEST_DATABASE_URL']);
+  });
+
+  it('requires COOKIE_SECURE to be true or false', () => {
+    const { COOKIE_SECURE, ...rest } = minimal;
+    expect(captureError(rest).variables).toEqual(['COOKIE_SECURE']);
+    expect(captureError({ ...minimal, COOKIE_SECURE: 'yes' }).variables).toEqual(['COOKIE_SECURE']);
+    expect(parseEnv({ ...minimal, COOKIE_SECURE: 'true' }).cookieSecure).toBe(true);
+    expect(parseEnv({ ...minimal, COOKIE_SECURE: 'false' }).cookieSecure).toBe(false);
+  });
+
+  it('rejects the .env.example JWT_SECRET placeholder', () => {
+    expect(
+      captureError({ ...minimal, JWT_SECRET: 'replace-with-at-least-32-random-characters' })
+        .variables,
+    ).toEqual(['JWT_SECRET']);
   });
 
   it('rejects a non-postgres DATABASE_URL', () => {

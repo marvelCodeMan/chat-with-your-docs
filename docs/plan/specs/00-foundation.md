@@ -90,8 +90,9 @@ Only module that reads `process.env`. zod-parsed once at startup into a frozen, 
 | `NODE_ENV` | `development` \| `test` \| `production` | `development` |
 | `API_PORT` | int | `4000` |
 | `DATABASE_URL` | postgres URL, required | — |
-| `TEST_DATABASE_URL` | required when `NODE_ENV=test` | — |
-| `JWT_SECRET` | required, ≥ 32 chars | — |
+| `TEST_DATABASE_URL` | required when `NODE_ENV=test`; must name a database ending in `_test`, different from `DATABASE_URL` (global test setup drops its schema) | — |
+| `JWT_SECRET` | required, ≥ 32 chars, not the `replace-with…` placeholder | — |
+| `COOKIE_SECURE` | required, `true` \| `false`: session cookie `Secure` flag (true only behind HTTPS) | — |
 | `LLM_API_KEY` | required except in `test` (Ollama: any non-empty value) | — |
 | `LLM_BASE_URL` | URL | `https://api.groq.com/openai/v1` |
 | `LLM_ANSWER_MODEL` | string | `openai/gpt-oss-120b` |
@@ -140,9 +141,9 @@ Failure: process exits non-zero, printing **names** of missing/invalid vars, nev
 ## Docker
 
 - `db`: `pgvector/pgvector:pg16`, named volume, healthcheck `pg_isready`, mounts `docker/db/init.sql`
-  (creates `chat_test`). Port 5432 exposed for local dev/tests.
+  (creates `chat_test`). Port 5432 published on 127.0.0.1 only, for local dev/tests.
 - `api`: multi-stage build (pnpm install → tsup build → slim runtime). `depends_on: db (healthy)`.
-  Entrypoint: migrate, then start. Port 4000 (internal; exposed for debugging only).
+  Entrypoint: migrate, then start. Port 4000 published on 127.0.0.1 only (debugging); the browser reaches it through web.
 - `web`: multi-stage Next build (standalone output). Env `API_INTERNAL_URL=http://api:4000`. Port 3000.
 - All services read `.env`. 05 extends the api image with the embedding model download.
 
@@ -157,7 +158,9 @@ Scaffold only — layout and components are 02.
 
 Unit (`apps/api/src/**/*.test.ts`):
 - env: missing `JWT_SECRET` → throws, message contains `JWT_SECRET` and not any value.
-- env: `JWT_SECRET` of 31 chars → rejected; 32 → accepted.
+- env: `JWT_SECRET` of 31 chars → rejected; 32 → accepted; the `.env.example` placeholder → rejected.
+- env: `COOKIE_SECURE` missing or not `true`/`false` → rejected.
+- env: in test, a `TEST_DATABASE_URL` equal to `DATABASE_URL` or not ending in `_test` → rejected.
 - env: `NODE_ENV=test` without `LLM_API_KEY` → valid; `production` without it → rejected.
 - env: no `LLM_BASE_URL` / model vars → Groq URL and gpt-oss defaults applied; `LLM_BASE_URL=not-a-url` → rejected.
 - env: valid minimal env → defaults applied (`API_PORT` 4000, `BCRYPT_COST` 12, `MAX_UPLOAD_MB` 25).

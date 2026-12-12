@@ -8,7 +8,7 @@ function baseOptions(config: Config): CookieOptions {
   return {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.nodeEnv === 'production',
+    secure: config.cookieSecure,
     path: '/',
   };
 }

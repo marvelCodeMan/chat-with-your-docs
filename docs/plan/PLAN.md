@@ -84,7 +84,7 @@ Budget ≈ 6h40m. Times are targets; if a task overruns by 50%, stop and re-scop
 - [x] **T5 — Web shell** (0:30) → [00](specs/00-foundation.md) §Frontend, [02](specs/02-web-shell.md)
 - [x] **T6 — Auth API** (0:30) → [03](specs/03-auth.md) §Backend
 - [x] **T7 — Auth UI** (0:20) → [03](specs/03-auth.md) §Frontend
-- [ ] **CHECKPOINT REVIEW 1** (0:10) — `code-review` over the diff so far. Sits here because schema,
+- [x] **CHECKPOINT REVIEW 1** (0:10) — `code-review` over the diff so far. Sits here because schema,
   config, auth middleware and the DB helpers are what every later task builds on. Fix all findings
   in one wave; if ≥7 major findings, review again after the fixes.
 - [ ] **T8 — Ingestion pipeline** (0:50) → [05](specs/05-ingestion.md)

@@ -1,15 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { parseEnv } from '../src/config/env';
 import { migrate } from '../src/db/migrate';
 import { testEnv } from './env';
 
 const migrationsDir = fileURLToPath(new URL('../migrations', import.meta.url));
 
 export default async function setup(): Promise<void> {
-  const url = testEnv().TEST_DATABASE_URL;
-  if (!url) {
-    throw new Error('TEST_DATABASE_URL is not set. Copy .env.example to .env.');
-  }
+  const url = parseEnv(testEnv()).databaseUrl;
   const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5_000 });
   try {
     await client.connect();

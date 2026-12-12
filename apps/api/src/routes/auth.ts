@@ -8,7 +8,7 @@ import {
 import { Router } from 'express';
 import type { Config } from '../config';
 import { clearSessionCookie, setSessionCookie } from '../lib/sessionCookie';
-import { authRateLimit } from '../middleware/rateLimits';
+import { authRateLimit, loginAccountRateLimit, userRateLimit } from '../middleware/rateLimits';
 import { currentUser, requireAuth } from '../middleware/requireAuth';
 import { deleteAccount, login, signup } from '../services/authService';
 
@@ -19,6 +19,8 @@ function toAuthResponse(user: User): AuthResponse {
 export function authRouter(config: Config): Router {
   const router = Router();
   const limit = authRateLimit(config);
+  const limitAccount = loginAccountRateLimit(config);
+  const limitUser = userRateLimit(config);
   const authenticated = requireAuth(config);
 
   router.post('/signup', limit, async (req, res) => {
@@ -27,7 +29,7 @@ export function authRouter(config: Config): Router {
     res.status(201).json(toAuthResponse(user));
   });
 
-  router.post('/login', limit, async (req, res) => {
+  router.post('/login', limit, limitAccount, async (req, res) => {
     const user = await login(LoginBody.parse(req.body), config.bcryptCost);
     setSessionCookie(res, user.id, config);
     res.status(200).json(toAuthResponse(user));
@@ -42,7 +44,7 @@ export function authRouter(config: Config): Router {
     res.json(toAuthResponse(currentUser(req)));
   });
 
-  router.delete('/account', authenticated, async (req, res) => {
+  router.delete('/account', authenticated, limitUser, async (req, res) => {
     const { password } = DeleteAccountBody.parse(req.body);
     await deleteAccount(currentUser(req).id, password);
     clearSessionCookie(res, config);

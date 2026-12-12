@@ -20,13 +20,13 @@ delete their account; every other API route knows exactly which user is calling.
 | A2 | Password 8–72 **bytes** (UTF-8). bcrypt ignores bytes past 72, so longer input is rejected, not silently truncated. |
 | A3 | bcryptjs with `BCRYPT_COST` (12; tests 4). |
 | A4 | JWT HS256 signed with `JWT_SECRET`, payload `{ sub: userId }`, expiry 7 days. Verification pins the algorithm (no `none`, no alg switching). |
-| A5 | Cookie `session`: httpOnly, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/`, max-age 7 days. Lax + same-origin (D6) is the CSRF defence: cross-site POSTs carry no cookie. |
+| A5 | Cookie `session`: httpOnly, `SameSite=Lax`, `Secure` when `COOKIE_SECURE=true` (only behind HTTPS; docker compose serves plain HTTP, so it stays `false` there), `Path=/`, max-age 7 days. Lax + same-origin (D6) is the CSRF defence: cross-site POSTs carry no cookie. |
 | A6 | `requireAuth` verifies the token **and** confirms the user row exists (one PK lookup), so a deleted account's token stops working immediately. |
 | A7 | Logout clears the cookie only (stateless JWT); a stolen token stays valid until expiry. Accepted trade-off → ruling. |
 | A8 | Login failure is one generic 401 for unknown email and wrong password. Unknown email still runs a bcrypt compare against a fixed dummy hash so timing does not reveal accounts. |
 | A9 | Signup with an existing email → 409 `EMAIL_TAKEN`. This reveals that an account exists; accepted for usability → ruling. |
 | A10 | Account deletion requires re-entering the password. |
-| A11 | Rate limit on `/api/auth/signup` and `/api/auth/login`: `AUTH_RATE_LIMIT_PER_MIN` per IP → 429 `RATE_LIMITED`. |
+| A11 | Rate limits, each `AUTH_RATE_LIMIT_PER_MIN` per minute → 429 `RATE_LIMITED`: per IP on signup and login (best effort, since the Next.js proxy passes on a client-sent `X-Forwarded-For`); per account (normalised email) on login; per user on `DELETE /api/auth/account`. The last two cannot be forged. |
 
 ## Backend
 
@@ -49,7 +49,7 @@ delete their account; every other API route knows exactly which user is calling.
 | `POST /api/auth/login` | — | 200 `AuthResponse` + sets cookie | 400, 401 `INVALID_CREDENTIALS`, 429 |
 | `POST /api/auth/logout` | — | 204, clears cookie (idempotent) | — |
 | `GET /api/auth/me` | required | 200 `AuthResponse` | 401 `UNAUTHENTICATED` |
-| `DELETE /api/auth/account` | required | 204, clears cookie | 400, 401 `INVALID_CREDENTIALS` (wrong password) |
+| `DELETE /api/auth/account` | required | 204, clears cookie | 400, 401 `INVALID_CREDENTIALS` (wrong password), 429 |
 
 No response ever contains `password_hash`.
 
@@ -61,7 +61,7 @@ No response ever contains `password_hash`.
 | repository | `repositories/usersRepo.ts` | `insert` (returns row, or `null` on unique violation), `findByEmail`, `findById`, `deleteById` (returns deleted id or `null`) — all optional `client` |
 | service | `services/authService.ts` | signup / login / deleteAccount; maps `null` to `EMAIL_TAKEN` / `INVALID_CREDENTIALS` |
 | middleware | `middleware/requireAuth.ts` | cookie → verify → user exists → `req.user = { id, email }`; any failure → 401 and clear cookie (A6) |
-| middleware | `middleware/rateLimits.ts` | auth limiter (A11); limit from config |
+| middleware | `middleware/rateLimits.ts` | per-IP, per-account and per-user limiters (A11); limit from config |
 | route | `routes/auth.ts` | zod-parse, call service, set/clear cookie, shape response |
 
 `req.user.id` is the **only** source of `userId` for all later routes; it is never read from a body,
@@ -99,8 +99,10 @@ API flow (Supertest, real DB):
 - Login with wrong password and login with unknown email → both 401, **identical bodies**.
 - `me` with no cookie → 401; with `session=garbage` → 401 and cookie cleared.
 - No auth response body contains the substring `password_hash` or the `$2` bcrypt prefix.
-- With `NODE_ENV=production` config, `Set-Cookie` includes `Secure`.
-- Rate limit set to 3: 4th login attempt within a minute → 429 `RATE_LIMITED`.
+- `COOKIE_SECURE=true` → `Set-Cookie` includes `Secure`; `NODE_ENV=production` with `COOKIE_SECURE=false` → it does not.
+- Rate limit set to 3: 4th login attempt within a minute → 429 `RATE_LIMITED`. Same with a different
+  `X-Forwarded-For` on every attempt against one account (another account is unaffected); same for 4 wrong-password
+  `DELETE /api/auth/account` calls from one session.
 - **Delete account:** wrong password → 401 and user still exists; correct password → 204, then the
   old cookie on `me` → 401, login → 401, `users` row gone. (04 and 06 extend this test to assert
   documents, chunks and messages are gone too.)

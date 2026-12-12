@@ -2,13 +2,19 @@ import { z } from 'zod';
 
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/ });
 
+const databaseName = (url: string): string => decodeURIComponent(new URL(url).pathname.slice(1));
+
 const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: postgresUrl,
     TEST_DATABASE_URL: postgresUrl.optional(),
-    JWT_SECRET: z.string().min(32),
+    JWT_SECRET: z
+      .string()
+      .min(32)
+      .refine((secret) => !secret.startsWith('replace-with')),
+    COOKIE_SECURE: z.enum(['true', 'false']),
     LLM_API_KEY: z.string().min(1).optional(),
     LLM_BASE_URL: z.url({ protocol: /^https?$/ }).default('https://api.groq.com/openai/v1'),
     LLM_ANSWER_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
@@ -22,6 +28,18 @@ const EnvSchema = z
     if (env.NODE_ENV === 'test' && env.TEST_DATABASE_URL === undefined) {
       ctx.addIssue({ code: 'custom', path: ['TEST_DATABASE_URL'], message: 'required in test' });
     }
+    if (
+      env.NODE_ENV === 'test' &&
+      env.TEST_DATABASE_URL !== undefined &&
+      (env.TEST_DATABASE_URL === env.DATABASE_URL ||
+        !databaseName(env.TEST_DATABASE_URL).endsWith('_test'))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TEST_DATABASE_URL'],
+        message: 'must name a separate database ending in _test',
+      });
+    }
     if (env.NODE_ENV !== 'test' && env.LLM_API_KEY === undefined) {
       ctx.addIssue({ code: 'custom', path: ['LLM_API_KEY'], message: 'required outside test' });
     }
@@ -32,6 +50,7 @@ export type Config = Readonly<{
   port: number;
   databaseUrl: string;
   jwtSecret: string;
+  cookieSecure: boolean;
   bcryptCost: number;
   authRateLimitPerMin: number;
   maxUploadMb: number;
@@ -64,6 +83,7 @@ export function parseEnv(source: Record<string, string | undefined>): Config {
     port: env.API_PORT,
     databaseUrl: env.NODE_ENV === 'test' ? (env.TEST_DATABASE_URL ?? '') : env.DATABASE_URL,
     jwtSecret: env.JWT_SECRET,
+    cookieSecure: env.COOKIE_SECURE === 'true',
     bcryptCost: env.BCRYPT_COST,
     authRateLimitPerMin: env.AUTH_RATE_LIMIT_PER_MIN,
     maxUploadMb: env.MAX_UPLOAD_MB,

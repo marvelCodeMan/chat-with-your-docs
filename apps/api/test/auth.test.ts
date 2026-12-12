@@ -115,11 +115,16 @@ describe('auth API flow', () => {
     expect(ErrorResponse.parse(res.body).error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('marks the cookie Secure in production', async () => {
-    const res = await request(testApp({ nodeEnv: 'production' }))
+  it('marks the cookie Secure only when COOKIE_SECURE says so', async () => {
+    const secure = await request(testApp({ cookieSecure: true }))
       .post('/api/auth/signup')
       .send(credentials);
-    expect(sessionCookie(res)).toMatch(/Secure/);
+    expect(sessionCookie(secure)).toMatch(/Secure/);
+
+    const plainHttp = await request(testApp({ nodeEnv: 'production', cookieSecure: false }))
+      .post('/api/auth/login')
+      .send(credentials);
+    expect(sessionCookie(plainHttp)).not.toMatch(/Secure/);
   });
 
   it('rate-limits login per IP', async () => {
@@ -131,6 +136,41 @@ describe('auth API flow', () => {
       if (attempt === 3) expect(ErrorResponse.parse(res.body).error.code).toBe('RATE_LIMITED');
     }
     expect(statuses).toEqual([401, 401, 401, 429]);
+  });
+
+  it('rate-limits login per account even when X-Forwarded-For changes', async () => {
+    const app = testApp({ authRateLimitPerMin: 3 });
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .set('X-Forwarded-For', `10.0.0.${attempt}`)
+        .send({ ...credentials, email: ' A@X.com ' });
+      statuses.push(res.status);
+    }
+    expect(statuses).toEqual([401, 401, 401, 429]);
+
+    const otherAccount = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '10.0.0.9')
+      .send({ ...credentials, email: 'b@x.com' });
+    expect(otherAccount.status).toBe(401);
+  });
+
+  it('rate-limits account deletion per user even when X-Forwarded-For changes', async () => {
+    const app = testApp({ authRateLimitPerMin: 3 });
+    const cookie = sessionCookie(await request(app).post('/api/auth/signup').send(credentials));
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const res = await request(app)
+        .delete('/api/auth/account')
+        .set('Cookie', cookie)
+        .set('X-Forwarded-For', `10.0.1.${attempt}`)
+        .send({ password: 'wrong-password' });
+      statuses.push(res.status);
+    }
+    expect(statuses).toEqual([401, 401, 401, 429]);
+    expect(await userCount('a@x.com')).toBe(1);
   });
 
   it('deletes the account only with the right password, and the old session dies', async () => {

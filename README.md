@@ -37,7 +37,8 @@ Every environment variable is listed with a placeholder in `.env.example`.
 - **Auth:** email + password (bcrypt), a 7-day HS256 JWT in an httpOnly, SameSite=Lax cookie. Every request re-checks
   that the user row still exists, so a deleted account's token stops working at once. Login failures return one
   identical 401 whether the email exists or not (and run a dummy bcrypt compare so timing matches). Signup and login
-  are rate-limited per IP.
+  are rate-limited per IP, login also per account, and account deletion per user. The cookie is `Secure` when
+  `COOKIE_SECURE=true`; docker compose serves plain HTTP, so it ships `false`.
 - **Isolation (R2), so far:** every user-data table carries `user_id`, and child tables reference parents through
   composite `(id, user_id)` foreign keys, so the database itself refuses a row that points at another user's data.
   `userId` comes only from the verified session, never from a request body or path.
@@ -61,7 +62,10 @@ _To be written._
 
 ## 6. Biggest risks
 
-_To be written._
+- **Spoofable client IP.** Next.js forwards a client-sent `X-Forwarded-For` to the API, so the per-IP limit on
+  signup and login can be dodged. Per-account and per-user limits still cap password guessing on any one account,
+  but one password tried across many accounts (credential stuffing) is only slowed per account. A reverse proxy that
+  overwrites the header would close this; it was left out to keep `docker compose up` to three services.
 
 ## 7. AI setup
 
