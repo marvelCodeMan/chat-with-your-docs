@@ -5,10 +5,10 @@ import { APP_TABLES } from './helpers/tables';
 
 setLogSink(() => undefined);
 
+// DELETE rather than TRUNCATE: TRUNCATE fsyncs new relation files, which is slow and flaky on Docker
+// Desktop volumes, and these tables hold a handful of rows per test.
 beforeEach(async () => {
-  if (APP_TABLES.length > 0) {
-    await pool.query(`TRUNCATE ${APP_TABLES.join(', ')} CASCADE`);
-  }
+  await pool.query(APP_TABLES.map((table) => `DELETE FROM ${table};`).join('\n'));
 });
 
 afterAll(async () => {

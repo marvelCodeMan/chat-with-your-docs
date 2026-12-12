@@ -1,5 +1,11 @@
 # 01 — Data model
 
+> **As built (T4):** `001_init.sql` is the DDL below, verbatim. 04's `documentsRepo.deleteWithCitingTurns` is built
+> in T4, because the delete-order tests here run against it; 04 reuses it unchanged. The test harness clears tables
+> with `DELETE` in child-first order, not `TRUNCATE … CASCADE`: TRUNCATE fsyncs new relation files on every test,
+> which on Docker Desktop volumes took ~0.3 s per test and timed out when the disk was busy. The list check (harness
+> list = actual tables) is unchanged. `EMBEDDING_DIM` lives in `src/providers/embedding/dimension.ts`.
+
 **Goal:** one migration creates every table, constraint and index the app needs, so that tenant
 isolation, versioning and hard deletion are enforced by the database as well as by the code.
 **Rules served:** R1 (citations are stored with the answer), R2 (every row carries `user_id`; composite

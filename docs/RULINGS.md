@@ -43,3 +43,8 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: compose runs the api with `NODE_ENV=production`, so the session cookie is `Secure` — browsers treat
   `http://localhost` as a secure context, so it works locally; serving the stack over plain http on another host would
   drop the cookie — run behind TLS or override `NODE_ENV` there.
+- Ruling: tests clear tables with child-first `DELETE`, not `TRUNCATE … CASCADE` — TRUNCATE fsyncs new relation files
+  per test; on Docker Desktop that was ~0.3 s a test and hit 10 s hook timeouts while the disk was busy (40 tests:
+  13 s → 5 s) — a future table must be added to the ordered list; the "list = tables" test catches an omission.
+- Ruling: build 04's `deleteWithCitingTurns` in T4 — 01's delete-order guard tests are specified against it, and the
+  R6 hole it closes is a schema property — 04 inherits a function it did not design (it matches 04's module table).

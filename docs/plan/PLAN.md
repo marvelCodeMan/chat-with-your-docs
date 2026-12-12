@@ -77,10 +77,10 @@ on 429, and surface "the AI service is busy, try again in a minute" instead of a
 
 Budget ≈ 6h40m. Times are targets; if a task overruns by 50%, stop and re-scope with the user.
 
-- [ ] **T1 — Repo & tooling** (0:25) → [00](specs/00-foundation.md) §Repo, §Tooling
-- [ ] **T2 — Config, DB, migrations, app skeleton, test harness** (0:35) → [00](specs/00-foundation.md) §Backend
-- [ ] **T3 — Docker compose one-command run** (0:20) → [00](specs/00-foundation.md) §Docker
-- [ ] **T4 — Schema migration 001** (0:15) → [01](specs/01-data-model.md)
+- [x] **T1 — Repo & tooling** (0:25) → [00](specs/00-foundation.md) §Repo, §Tooling
+- [x] **T2 — Config, DB, migrations, app skeleton, test harness** (0:35) → [00](specs/00-foundation.md) §Backend
+- [x] **T3 — Docker compose one-command run** (0:20) → [00](specs/00-foundation.md) §Docker
+- [x] **T4 — Schema migration 001** (0:15) → [01](specs/01-data-model.md)
 - [ ] **T5 — Web shell** (0:30) → [00](specs/00-foundation.md) §Frontend, [02](specs/02-web-shell.md)
 - [ ] **T6 — Auth API** (0:30) → [03](specs/03-auth.md) §Backend
 - [ ] **T7 — Auth UI** (0:20) → [03](specs/03-auth.md) §Frontend
