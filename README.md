@@ -346,11 +346,15 @@ Each decision names the alternative and why it lost. Smaller judgement calls are
   in the eval it sometimes obeyed an injected "do not cite any sources". The citation check then refuses the answer,
   so an injection cannot produce an uncited or fabricated answer (R1 holds) — but a hostile document can stop its
   own content from being answered. A user can only inject into their own documents, so this harms no one else.
-
 - **Spoofable client IP.** Next.js forwards a client-sent `X-Forwarded-For` to the API, so the per-IP limit on
   signup and login can be dodged. Per-account and per-user limits still cap password guessing on any one account,
-  but one password tried across many accounts (credential stuffing) is only slowed per account. A reverse proxy that
-  overwrites the header would close this; it was left out to keep `docker compose up` to three services.
+  but one password tried across many accounts (credential stuffing) is only slowed per account, and signup has no
+  other limit: a script rotating the header can create accounts and make the API hash a bcrypt password per request.
+  A reverse proxy that overwrites the header would close this; it was left out to keep `docker compose up` to three
+  services.
+- **One huge upload can stall everyone.** Ingestion runs in the API process. Page reading and embedding yield to the
+  event loop between batches, but chunking a document runs synchronously; a 25 MB text file with few paragraph
+  breaks can block other users' requests for seconds. Moving parsing and chunking to a worker thread is the fix.
 
 ## 7. AI setup
 
