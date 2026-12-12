@@ -118,7 +118,7 @@ export async function deleteWithCitingTurns(
   return rows[0]?.id ?? null;
 }
 
-export async function lockForActivation(
+export async function lockDocument(
   userId: string,
   documentId: string,
   client?: pg.PoolClient,

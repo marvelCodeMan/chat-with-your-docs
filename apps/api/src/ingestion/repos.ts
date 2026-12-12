@@ -6,7 +6,7 @@ export const ingestionRepos = {
   findProcessing: versionsRepo.findProcessing,
   markReady: versionsRepo.markReady,
   markFailed: versionsRepo.markFailed,
-  lockForActivation: documentsRepo.lockForActivation,
+  lockDocument: documentsRepo.lockDocument,
   setActiveVersion: documentsRepo.setActiveVersion,
   insertChunks: chunksRepo.insertMany,
   deleteChunksForVersion: chunksRepo.deleteForVersion,

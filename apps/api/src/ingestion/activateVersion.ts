@@ -17,7 +17,7 @@ export function activateVersion(
 ): Promise<'activated' | 'gone'> {
   const { userId, documentId, versionId } = activation;
   return withTransaction(async (client) => {
-    const document = await repos.lockForActivation(userId, documentId, client);
+    const document = await repos.lockDocument(userId, documentId, client);
     if (!document) return 'gone';
     if (!(await repos.markReady(userId, versionId, activation.ready, client))) return 'gone';
     await repos.insertChunks(userId, versionId, activation.chunks, client);

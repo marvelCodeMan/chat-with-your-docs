@@ -124,5 +124,10 @@ export async function replaceDocument(
 }
 
 export async function deleteDocument(userId: string, documentId: string): Promise<void> {
-  if (!(await documentsRepo.deleteWithCitingTurns(userId, documentId))) throw documentNotFound();
+  const deleted = await withTransaction(async (client) => {
+    // Lock first: the delete's snapshot must start after any chat turn citing this document has committed.
+    await documentsRepo.lockDocument(userId, documentId, client);
+    return documentsRepo.deleteWithCitingTurns(userId, documentId, client);
+  });
+  if (!deleted) throw documentNotFound();
 }

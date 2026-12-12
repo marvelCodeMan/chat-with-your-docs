@@ -171,3 +171,13 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
 - **The fix:** compose sets `EMBEDDING_CACHE_DIR: /app/models` under the API's `environment:`, which wins over
   `env_file`.
 - **Lesson:** test the run instructions with the example file, not with your own `.env`.
+
+## 2026-12-12 · Hard delete raced a chat answer
+
+- **What the AI did:** treated 01 M14's single delete statement as atomic against concurrent chat inserts. The
+  statement's CTE picks the citing turns from its start snapshot, then waits for the document row; a turn committed
+  during that wait survived with its citations cascaded away (R6, and an answer without citations, R1).
+- **How it was caught:** noticed while building the chat insert (T10), reported, then confirmed by the final review.
+- **The fix:** the service locks the document row (`SELECT … FOR UPDATE`) first, then runs the same statement in the
+  same transaction, so its snapshot starts after every citing turn has committed or blocked. A test holds a chat
+  insert open, starts the delete, commits, and checks the turn is gone.

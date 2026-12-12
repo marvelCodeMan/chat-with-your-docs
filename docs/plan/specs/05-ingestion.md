@@ -112,7 +112,7 @@ records the prompts it receives.
 | providers | `providers/embedding/{index,transformers,fake}.ts`, `providers/llm/{index,openaiCompatible,fake}.ts` | interfaces above |
 | repository | `repositories/chunksRepo.ts` | `insertMany(userId, versionId, chunks, client)`: one `unnest` insert; `deleteForVersion(userId, versionId, client)` |
 | repository | `repositories/versionsRepo.ts` (extends 04) | `isProcessing(userId, versionId)`, `markReady(...)`, `markFailed(userId, versionId, reason)` (guarded by `status = 'processing'`), `failAllProcessing(reason)` (I2 only) |
-| repository | `repositories/documentsRepo.ts` (extends 04) | `lockForActivation(userId, documentId, client)` → current `active_version_id` or `null` if gone; `setActiveVersion(...)` |
+| repository | `repositories/documentsRepo.ts` (extends 04) | `lockDocument(userId, documentId, client)` (also used by 04's delete) → current `active_version_id` or `null` if gone; `setActiveVersion(...)` |
 | script | `scripts/fetchModel.ts` | I12 |
 
 ### Config (added to 00's table and `.env.example`)
