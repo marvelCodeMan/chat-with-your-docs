@@ -52,6 +52,12 @@ export function createOpenAiCompatibleLlm(options: Options): LlmProvider {
         ...(json ? { response_format: { type: 'json_object' as const } } : {}),
         ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
       });
+      if (response.usage) {
+        request.onUsage?.({
+          promptTokens: response.usage.prompt_tokens,
+          completionTokens: response.usage.completion_tokens,
+        });
+      }
       return response.choices[0]?.message.content ?? null;
     } catch (error) {
       throw toLlmError(error);

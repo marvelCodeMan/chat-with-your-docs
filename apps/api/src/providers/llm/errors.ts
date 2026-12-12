@@ -18,3 +18,13 @@ export class LlmInvalidOutputError extends Error {
     this.name = 'LlmInvalidOutputError';
   }
 }
+
+export function isLlmError(
+  error: unknown,
+): error is LlmBusyError | LlmUnavailableError | LlmInvalidOutputError {
+  return (
+    error instanceof LlmBusyError ||
+    error instanceof LlmUnavailableError ||
+    error instanceof LlmInvalidOutputError
+  );
+}

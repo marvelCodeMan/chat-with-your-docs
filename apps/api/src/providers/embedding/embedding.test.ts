@@ -43,6 +43,18 @@ describe('FakeEmbedder', () => {
     expect(norm(first ?? [])).toBeCloseTo(1, 6);
   });
 
+  it('returns a fixture vector for a mapped text, and a hash vector otherwise', async () => {
+    const embedder = new FakeEmbedder();
+    const fixture = Array.from({ length: EMBEDDING_DIM }, (_, i) => (i === 0 ? 1 : 0));
+    embedder.vectors.set('mapped', fixture);
+
+    expect(await embedder.embedQuery('mapped')).toEqual(fixture);
+    expect(await embedder.embedDocuments(['mapped', 'other'])).toEqual([
+      fixture,
+      (await new FakeEmbedder().embedDocuments(['other']))[0],
+    ]);
+  });
+
   it('counts whitespace-separated words as tokens', () => {
     expect(new FakeEmbedder().countTokens('one two  three\nfour')).toBe(4);
   });

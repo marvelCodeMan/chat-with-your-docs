@@ -28,6 +28,7 @@ export class FakeEmbedder implements EmbeddingProvider {
   readonly dim: number;
   readonly documentInputs: string[][] = [];
   readonly queryInputs: string[] = [];
+  readonly vectors = new Map<string, number[]>();
   maxConcurrentDocuments = 0;
   private concurrentDocuments = 0;
   private pendingHold: { reach: () => void; released: Promise<void> } | null = null;
@@ -64,7 +65,7 @@ export class FakeEmbedder implements EmbeddingProvider {
         hold.reach();
         await hold.released;
       }
-      return texts.map((text) => hashVector(text, this.dim));
+      return texts.map((text) => this.vectorFor(text));
     } finally {
       this.concurrentDocuments--;
     }
@@ -72,6 +73,10 @@ export class FakeEmbedder implements EmbeddingProvider {
 
   embedQuery(text: string): Promise<number[]> {
     this.queryInputs.push(text);
-    return Promise.resolve(hashVector(text, this.dim));
+    return Promise.resolve(this.vectorFor(text));
+  }
+
+  private vectorFor(text: string): number[] {
+    return this.vectors.get(text) ?? hashVector(text, this.dim);
   }
 }

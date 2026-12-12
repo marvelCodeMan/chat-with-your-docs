@@ -5,13 +5,17 @@ import { createOpenAiCompatibleLlm } from './openaiCompatible';
 
 type Captured = { url: string; body: Record<string, unknown> };
 
-function completion(content: string | null): Response {
+function completion(
+  content: string | null,
+  usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number },
+): Response {
   return Response.json({
     id: 'c1',
     object: 'chat.completion',
     created: 0,
     model: 'm',
     choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content } }],
+    ...(usage ? { usage } : {}),
   });
 }
 
@@ -74,6 +78,27 @@ describe('createOpenAiCompatibleLlm', () => {
 
     expect(captured[0]?.body).toMatchObject({ reasoning_effort: 'low' });
     expect(captured[0]?.body).not.toHaveProperty('response_format');
+  });
+
+  it('reports token usage to onUsage when the provider returns it', async () => {
+    const { llm } = providerWith(() =>
+      completion('{"ok":true}', { prompt_tokens: 120, completion_tokens: 30, total_tokens: 150 }),
+    );
+    const usages: unknown[] = [];
+
+    await llm.chatJson({ ...request, schema: Schema, onUsage: (usage) => usages.push(usage) });
+
+    expect(usages).toEqual([{ promptTokens: 120, completionTokens: 30 }]);
+  });
+
+  it('does not call onUsage when the provider omits usage, and never sends it', async () => {
+    const { llm, captured } = providerWith(() => completion('text'));
+    const usages: unknown[] = [];
+
+    await llm.chatText({ ...request, onUsage: (usage) => usages.push(usage) });
+
+    expect(usages).toEqual([]);
+    expect(Object.keys(captured[0]?.body ?? {})).not.toContain('onUsage');
   });
 
   it('returns plain text from chatText', async () => {

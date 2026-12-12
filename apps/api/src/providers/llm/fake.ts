@@ -4,6 +4,10 @@ import { parseJsonOutput } from './parseJsonOutput';
 
 export type FakeReply = string | Error;
 
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
 export class FakeLlm implements LlmProvider {
   readonly calls: ChatRequest[] = [];
   private readonly script: FakeReply[];
@@ -20,10 +24,15 @@ export class FakeLlm implements LlmProvider {
     return this.reply(request);
   }
 
-  private reply({ model, system, user, maxOutputTokens }: ChatRequest): Promise<string> {
+  private reply({ model, system, user, maxOutputTokens, onUsage }: ChatRequest): Promise<string> {
     this.calls.push({ model, system, user, maxOutputTokens });
     const next = this.script.shift();
     if (next === undefined) return Promise.reject(new Error('FakeLlm script is exhausted'));
-    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+    if (next instanceof Error) return Promise.reject(next);
+    onUsage?.({
+      promptTokens: wordCount(system) + wordCount(user),
+      completionTokens: wordCount(next),
+    });
+    return Promise.resolve(next);
   }
 }
