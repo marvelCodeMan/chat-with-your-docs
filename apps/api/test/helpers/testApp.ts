@@ -1,10 +1,17 @@
 import type { Router } from 'express';
-import { createApp } from '../../src/app';
+import { createApp, type AppDeps } from '../../src/app';
 import { config, type Config } from '../../src/config';
+import { FakeEmbedder } from '../../src/providers/embedding/fake';
+import { FakeLlm } from '../../src/providers/llm/fake';
 
 export function testApp(
   overrides: Partial<Config> = {},
-  mountExtra?: (api: Router) => void,
+  options: { mountExtra?: (api: Router) => void; providers?: Partial<AppDeps['providers']> } = {},
 ): ReturnType<typeof createApp> {
-  return createApp({ config: { ...config, ...overrides }, ...(mountExtra ? { mountExtra } : {}) });
+  const { mountExtra, providers } = options;
+  return createApp({
+    config: { ...config, ...overrides },
+    providers: { embedder: new FakeEmbedder(), llm: new FakeLlm(), ...providers },
+    ...(mountExtra ? { mountExtra } : {}),
+  });
 }

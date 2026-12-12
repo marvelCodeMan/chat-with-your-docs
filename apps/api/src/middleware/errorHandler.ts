@@ -47,6 +47,9 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     return;
   }
   const { status, body } = toResponse(error);
+  if (error instanceof AppError && error.retryAfterSec !== null) {
+    res.setHeader('Retry-After', String(error.retryAfterSec));
+  }
   if (status >= 500) {
     logger.error('unhandled error', { requestId: res.locals.requestId, ...describeError(error) });
   }

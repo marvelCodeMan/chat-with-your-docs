@@ -6,8 +6,8 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model, auth (API and pages) and the web shell are built; the document, ingestion, RAG and chat tasks are next
-(see `docs/plan/PLAN.md`).
+Status: foundation, data model, auth (API and pages), the web shell, ingestion and the chat API (retrieval + answers)
+are built; the documents API, the RAG evaluation and the chat page are next (see `docs/plan/PLAN.md`).
 
 ## 2. How to run it
 
@@ -69,10 +69,31 @@ part of `pnpm test`).
   fails with a reason the user can act on; a failed replacement leaves the old version active. If the LLM is busy or
   down, the document is still ready, with "Summary unavailable". On restart, versions left `processing` are marked
   interrupted (the file bytes were only in memory and are never stored).
-- **Privacy boundary:** embeddings never leave the server. The summary input (and, later, answer context) is sent to
-  the configured LLM provider — Groq by default.
-
-_Retrieval and the answer pipeline are described as they are built._
+- **Retrieval + answers (R1, R2, R3, R5):** `POST /api/chat` runs one pipeline per question.
+  1. A user with no ready document gets "upload one first" at once: no embedding, no LLM call.
+  2. A follow-up (the user has earlier turns) is rewritten into a standalone search query by the summary model, from
+     the last `HISTORY_TURNS` turns placed in an escaped `<conversation>` block. If the rewrite fails or looks wrong,
+     the original question is used; a rewrite that differs is shown as "Searched for: …".
+  3. The query is embedded locally and searched with **one SQL statement**: exact cosine KNN over the caller's chunks
+     of each document's *active* version (no ANN index, so recall is 100%), plus Postgres full-text search with the
+     question's words OR-ed, fused by reciprocal rank fusion. The ownership + active-version filter exists only in
+     that statement.
+  4. **Abstain gate:** if the best cosine similarity is under `RETRIEVAL_MIN_SCORE`, the answer is "I couldn't find
+     this in your documents" and the LLM is never called. (RRF scores only order results; they are not a confidence.)
+  5. Up to `TOP_K` chunks within `CONTEXT_TOKENS` are labelled `S1…Sn` and each wrapped in an escaped `<document>`
+     block with its title and page; chunk ids never reach the LLM. The answer model returns
+     `{answerable, answer}` JSON and must end every factual sentence with `[S#]` markers.
+  6. **Citation check:** markers are validated against this request's labels; unknown ones are removed and valid
+     ones renumbered `[1]…[n]`. `answerable: false` or no valid marker → the same "couldn't find" abstention.
+  7. The turn and its citations (document, version, page, a copied snippet) are stored in one statement. A citation
+     whose document was deleted meanwhile fails its foreign key, nothing is stored, and the user is asked to ask again.
+  "Based on an older version" is computed on every read (`citation.version_id ≠ document.active_version_id`), so it
+  never drifts. A busy or failing LLM returns 503 (with `Retry-After` when busy) and stores nothing — an outage is
+  not an answer. Questions are rate-limited per user (`CHAT_RATE_LIMIT_PER_MIN`) to protect the LLM quota. The log
+  line per question carries ids, scores, counts, stage timings and token usage — never the question, query, answer or
+  prompt.
+- **Privacy boundary:** embeddings never leave the server. The summary input and the answer context (the top chunks)
+  are sent to the configured LLM provider — Groq by default.
 
 ## 4. Decisions and trade-offs
 

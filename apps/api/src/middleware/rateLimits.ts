@@ -7,10 +7,10 @@ import { currentUser } from './requireAuth';
 
 const LoginEmail = LoginBody.pick({ email: true });
 
-function minuteLimit(config: Config, keyed: Partial<Options> = {}): RequestHandler {
+function minuteLimit(limit: number, keyed: Partial<Options> = {}): RequestHandler {
   return rateLimit({
     windowMs: 60_000,
-    limit: config.authRateLimitPerMin,
+    limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, _res, next) => {
@@ -26,18 +26,27 @@ function loginEmail(req: Request): string | null {
 }
 
 export function authRateLimit(config: Config): RequestHandler {
-  return minuteLimit(config);
+  return minuteLimit(config.authRateLimitPerMin);
 }
 
 // The client controls X-Forwarded-For through the Next.js proxy, so the per-IP limit is best effort;
 // these keys cannot be forged.
 export function loginAccountRateLimit(config: Config): RequestHandler {
-  return minuteLimit(config, {
+  return minuteLimit(config.authRateLimitPerMin, {
     skip: (req) => loginEmail(req) === null,
     keyGenerator: (req) => `login:${loginEmail(req) ?? ''}`,
   });
 }
 
 export function userRateLimit(config: Config): RequestHandler {
-  return minuteLimit(config, { keyGenerator: (req) => `user:${currentUser(req).id}` });
+  return minuteLimit(config.authRateLimitPerMin, {
+    keyGenerator: (req) => `user:${currentUser(req).id}`,
+  });
+}
+
+// Keyed by user, not IP: it protects the LLM quota, which every question spends (06 Q16).
+export function chatRateLimit(config: Config): RequestHandler {
+  return minuteLimit(config.chatRateLimitPerMin, {
+    keyGenerator: (req) => `chat:${currentUser(req).id}`,
+  });
 }

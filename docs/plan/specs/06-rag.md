@@ -1,5 +1,23 @@
 # 06 — RAG (query side)
 
+> **As built (T10):** the pipeline and API are as specified, with these differences. `insertTurn` is **one
+> statement** (a data-modifying CTE inserts the turn and its `unnest`ed citations), which is atomic without an explicit
+> transaction. After the insert the turn is read back through the same query as `GET` (`chatRepo.findTurn`); if a
+> cited document was deleted in between, the turn went with it (R6) and the request also returns 409
+> `SOURCES_CHANGED`. `searchActiveChunks` rows also carry `vectorRank` / `keywordRank` (which half found the chunk),
+> used by the hybrid tests. Context building (Q8) is greedy: a chunk that would overflow `CONTEXT_TOKENS` is skipped
+> and later, smaller ones still fit; if nothing fits, the turn abstains as `no_valid_citation`. Citation checking (Q10)
+> also strips bare `[n]` markers the model writes itself, because the UI turns `[n]` into citation links (07 C6).
+> `AskBody` also refuses a NUL byte (Postgres text cannot store it). The rewrite collapses whitespace and strips
+> wrapping quotes; a rewrite equal to the question (ignoring case) keeps `searchedFor` null; only LLM errors fall back
+> to the original question, other errors propagate. `wrapDocument`'s escaping now covers `conversation` tags too, and
+> the question line is escaped as well. Token usage (Q18) reaches the log through an optional
+> `ChatRequest.onUsage` callback on `LlmProvider`. `AppError` carries an optional `retryAfterSec`, which the error
+> middleware sends as `Retry-After` (the provider's value; 20 when the provider gives none, per the T8 ruling). Small
+> modules not in the table: `rag/abstain.ts` (reasons + user text), `rag/answerOutput.ts` (answer schema),
+> `rag/snippet.ts` (Q11), `db/pgErrorCode.ts`. Test fakes: `FakeEmbedder.vectors` maps a text to a fixture vector.
+> The R6 flow test deletes through `documentsRepo.deleteWithCitingTurns`, because the documents API is T9.
+
 **Goal:** answer a question only from the caller's own active documents, with validated citations (document,
 page, snippet), or abstain honestly. Answer precision comes before recall, and both are measured on a labelled
 evaluation set.

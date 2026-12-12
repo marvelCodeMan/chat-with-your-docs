@@ -6,17 +6,22 @@ import { AppError } from '../src/lib/appError';
 import { captureLogs } from './helpers/captureLogs';
 import { testApp } from './helpers/testApp';
 
-const app = testApp({}, (api) => {
-  api.get('/boom', () => {
-    throw new Error('secret-detail');
-  });
-  api.get('/teapot', () => {
-    throw new AppError(404, 'NOT_FOUND', 'No such thing');
-  });
-  api.post('/echo', (req, res) => {
-    res.json(z.object({ email: z.string() }).parse(req.body));
-  });
-});
+const app = testApp(
+  {},
+  {
+    mountExtra: (api) => {
+      api.get('/boom', () => {
+        throw new Error('secret-detail');
+      });
+      api.get('/teapot', () => {
+        throw new AppError(404, 'NOT_FOUND', 'No such thing');
+      });
+      api.post('/echo', (req, res) => {
+        res.json(z.object({ email: z.string() }).parse(req.body));
+      });
+    },
+  },
+);
 
 describe('app skeleton', () => {
   it('GET /api/health reports the database as ok', async () => {

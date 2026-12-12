@@ -103,3 +103,28 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: the API loads the embedding model at startup even though uploads (T9) are not wired yet — 05 I12 requires a
   missing model to fail startup, and T9 reuses the loaded instance for the queue — ~1 s more startup and ~100 MB RAM
   before any document exists.
+- Ruling: the answer context skips a chunk that would overflow `CONTEXT_TOKENS` and keeps filling with later ones,
+  instead of stopping at the first that does not fit — one oversized table row (05 I10) must not empty the context —
+  a lower-ranked chunk can take the place of a higher-ranked oversized one.
+- Ruling: an empty context (every candidate larger than the budget) abstains as `no_valid_citation` — nothing could be
+  cited, and no fifth reason is needed — the logs cannot tell this rare case from a model that cited nothing valid.
+- Ruling: bare `[n]` markers in the model's answer are removed before renumbering — the UI makes every `[n]` that matches
+  a citation a link (07 C6), so a model-written `[2]` would point at a source it never cited (R1) — an answer that
+  quotes a literal `[2]` (e.g. a reference list) loses it.
+- Ruling: the turn and its citations are inserted by one SQL statement (data-modifying CTE), not BEGIN + two inserts —
+  atomic with one round trip, and the 23503 from a deleted document still rolls back both — none.
+- Ruling: the answered turn is read back after the insert, and a missing row also returns 409 `SOURCES_CHANGED` — the
+  response must show the same title / version / `isOutdated` as `GET`, and a document deleted in that gap has already
+  taken the turn with it (R6) — one extra indexed query per question.
+- Ruling: `AskBody` refuses a NUL byte — Postgres text cannot store `\u0000`, so such a question would be a 500 —
+  none for real questions.
+- Ruling: LLM token usage reaches the logs through an optional `onUsage` callback on `ChatRequest`, not a new return
+  type — `summarize` and every fake keep their signatures — usage is reported only when the provider sends it.
+- Ruling: a rewrite that equals the question (ignoring case) is "used" but stores `searchedFor = NULL` — 06 Q1 shows
+  "Searched for" only when it differs — none.
+- Ruling: the rewrite falls back to the original question only on LLM errors (busy, unavailable, invalid); any other
+  error fails the request — same rule as the summary (T8), so a bug cannot hide behind the fallback — a rewrite-path
+  bug costs the user a 500 instead of a slightly worse search.
+- Ruling: chat history for the rewrite is read in parallel with the ready-document check, even though a user with no
+  documents never uses it — CLAUDE.md: independent reads run in parallel — one wasted indexed read per question from
+  a user without documents.

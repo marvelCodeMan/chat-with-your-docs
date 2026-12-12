@@ -21,6 +21,18 @@ export type LogFields = {
   chunks?: number;
   outcome?: string;
   summary?: 'ok' | 'unavailable';
+  turnId?: string;
+  abstainReason?: string;
+  topScore?: number;
+  candidates?: number;
+  contextChunks?: number;
+  rewrite?: 'none' | 'used' | 'failed';
+  rewriteMs?: number;
+  embedMs?: number;
+  retrieveMs?: number;
+  answerMs?: number;
+  promptTokens?: number;
+  completionTokens?: number;
 };
 
 type Sink = (line: string) => void;
