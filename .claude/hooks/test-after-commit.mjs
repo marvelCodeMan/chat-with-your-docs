@@ -4,11 +4,20 @@ import { stripVTControlCharacters } from 'node:util';
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 
-const command = JSON.parse(input || '{}')?.tool_input?.command ?? '';
+const event = JSON.parse(input || '{}');
+const command = event?.tool_input?.command ?? '';
 if (!/\bgit\s+(?:-c\s+\S+\s+)*commit\b/.test(command)) process.exit(0);
 
+const fallbackDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+// Test the tree that was committed: in a git worktree that is the command's repo, not the project dir.
+const toplevel = spawnSync('git', ['rev-parse', '--show-toplevel'], {
+  cwd: event?.cwd ?? fallbackDir,
+  encoding: 'utf8',
+});
+const repoDir = toplevel.status === 0 ? toplevel.stdout.trim() : fallbackDir;
+
 const run = spawnSync('pnpm test', {
-  cwd: process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
+  cwd: repoDir,
   encoding: 'utf8',
   shell: true,
 });
