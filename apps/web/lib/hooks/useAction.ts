@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toApiError, type ApiError } from '../api/errors';
 
+export type ActionResult<R> = { ok: true; value: R } | { ok: false };
+
 export type Action<A extends unknown[], R> = {
-  run: (...args: A) => Promise<R | undefined>;
+  run: (...args: A) => Promise<ActionResult<R>>;
   pending: boolean;
   error: ApiError | null;
   clearError: () => void;
@@ -28,16 +30,16 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
     };
   }, []);
 
-  const run = useCallback(async (...args: A): Promise<R | undefined> => {
-    if (inFlight.current) return undefined;
+  const run = useCallback(async (...args: A): Promise<ActionResult<R>> => {
+    if (inFlight.current) return { ok: false };
     inFlight.current = true;
     setPending(true);
     setError(null);
     try {
-      return await fnRef.current(...args);
+      return { ok: true, value: await fnRef.current(...args) };
     } catch (caught) {
       if (mounted.current) setError(toApiError(caught));
-      return undefined;
+      return { ok: false };
     } finally {
       inFlight.current = false;
       if (mounted.current) setPending(false);

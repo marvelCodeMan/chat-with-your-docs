@@ -10,6 +10,8 @@ const MESSAGES: Partial<Record<AppErrorCode, string>> = {
   VALIDATION_ERROR: 'Please check the highlighted fields.',
   RATE_LIMITED: 'Too many requests. Try again in a minute.',
   UNAUTHENTICATED: 'Your session has ended. Please log in again.',
+  INVALID_CREDENTIALS: 'Invalid email or password',
+  EMAIL_TAKEN: 'An account with this email already exists',
 };
 
 export function messageFor(code: AppErrorCode): string {

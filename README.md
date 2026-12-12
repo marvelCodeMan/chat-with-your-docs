@@ -6,7 +6,7 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model and auth API are built; the document, ingestion, RAG and chat tasks are next
+Status: foundation, data model, auth (API and pages) and the web shell are built; the document, ingestion, RAG and chat tasks are next
 (see `docs/plan/PLAN.md`).
 
 ## 2. How to run it

@@ -70,7 +70,7 @@ Frontend only: this spec has no backend work.
 | `lib/auth/AuthProvider.tsx` | guard (W5), `useAuth() → { user, logout }`, registers the 401 handler while mounted |
 | `lib/auth/safeNext.ts` | sanitise `next` (W6) |
 | `lib/hooks/useResource.ts` | `useResource(load, { pollMs?, pollWhile? })` → `{ data, error, loading, reload }` |
-| `lib/hooks/useAction.ts` | `useAction(fn)` → `{ run, pending, error }`; ignores `run` while pending (no double submit) |
+| `lib/hooks/useAction.ts` | `useAction(fn)` → `{ run, pending, error, clearError }`; `run` resolves `{ ok: true, value }` or `{ ok: false }` and is ignored while pending (no double submit) |
 | `lib/notice.ts` | notice key → text map (W14) |
 | `components/ui/` | `Button`, `TextField`, `ConfirmDialog`, `Spinner`, `ErrorBanner`, `EmptyState`, `Notice` |
 | `components/layout/AppHeader.tsx` | header (above) |

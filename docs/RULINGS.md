@@ -59,3 +59,5 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   protected routes to land on; T9 and T11 replace them — none.
 - Ruling: every full page load goes through `fullPageLoad()` — one place for W7's "session ends with a real page
   load", and the seam tests mock — none.
+- Ruling: `useAction.run` resolves `{ ok: true, value } | { ok: false }` instead of `value | undefined` — delete and
+  logout return nothing on success, so `undefined` could not tell success from failure — none; one call site per action.
