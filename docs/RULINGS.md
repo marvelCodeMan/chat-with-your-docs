@@ -55,3 +55,7 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: `chat_test` runs with `synchronous_commit = off` (set per database by test global setup) — every autocommit
   in a test waited for a WAL flush on a Docker Desktop disk; a test pushed past its timeout keeps running and collides
   with the next test's cleanup — a crash can lose the last commits of a database that is rebuilt every run anyway.
+- Ruling: `/documents` and `/chat` ship as placeholder pages in T5 — the guard, nav and `safeNext` need real
+  protected routes to land on; T9 and T11 replace them — none.
+- Ruling: every full page load goes through `fullPageLoad()` — one place for W7's "session ends with a real page
+  load", and the seam tests mock — none.

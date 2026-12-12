@@ -31,7 +31,8 @@ export default tseslint.config(
   {
     files: ['apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
-    settings: { next: { rootDir: 'apps/web' } },
+    settings: { next: { rootDir: 'apps/web' }, react: { version: '19.3' } },
+    rules: { 'react/no-danger': 'error' },
   },
   prettier,
 );

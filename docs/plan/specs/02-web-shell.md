@@ -1,5 +1,13 @@
 # 02 — Web shell
 
+> **As built (T5):** full page loads (W7) go through one module, `lib/navigation/fullPageLoad.ts`, which tests mock
+> (jsdom cannot navigate). The public-layout redirect is the client component `RedirectIfSignedIn`, rendered inside a
+> Suspense boundary together with `Notice` (Next.js requires that for `useSearchParams` on static pages). The guard's
+> `me` 401 redirect uses `router.replace`; the full-page 401 handler is registered only once `me` has succeeded, so the
+> guard's own 401 never triggers it. `/documents` and `/chat` are placeholder pages until T9 and T11. `messageFor` also
+> maps `UNAUTHENTICATED`. The lint test runs ESLint in a child process (loading ESLint inside Vitest took ~50 s). The
+> web ESLint block pins `react.version`, because eslint-plugin-react cannot detect React from the repo root.
+
 **Goal:** every page is built from one layout, one route guard, one typed API client, and one set of UI
 primitives and loading/error patterns. Feature specs (03, 04, 07) add pages and never re-solve any of these.
 **Rules served:** R2 (no user data cached across sessions or rendered on the server; untrusted text is never

@@ -43,6 +43,10 @@ Every environment variable is listed with a placeholder in `.env.example`.
   `userId` comes only from the verified session, never from a request body or path.
 - **Hard delete (R6), so far:** deleting an account cascades through every table; deleting a document removes the chat
   turns that cited it in the same SQL statement (see `docs/plan/specs/01-data-model.md` M14).
+- **Web:** user data is fetched only in the browser (never rendered or cached by the Next.js server). Every API
+  response is parsed with the shared zod schema, and all API text renders as plain text (`dangerouslySetInnerHTML`
+  is a lint error). Logging out, an expired session and account deletion all end with a full page load, so no state
+  from one user survives in the tab.
 - **Logs:** JSON lines with ids, status codes and timings only; never emails, document text, questions or answers.
 
 _Ingestion, retrieval and the answer pipeline are described as they are built._
