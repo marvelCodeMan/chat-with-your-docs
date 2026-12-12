@@ -1,0 +1,38 @@
+type Level = 'info' | 'warn' | 'error';
+
+export type LogFields = {
+  requestId?: string;
+  userId?: string;
+  durationMs?: number;
+  code?: string;
+  status?: number;
+  method?: string;
+  path?: string;
+  port?: number;
+  count?: number;
+  errorClass?: string;
+  sqlState?: string;
+  stack?: string;
+};
+
+type Sink = (line: string) => void;
+
+const stdoutSink: Sink = (line) => {
+  process.stdout.write(`${line}\n`);
+};
+
+let sink: Sink = stdoutSink;
+
+export function setLogSink(next: Sink | null): void {
+  sink = next ?? stdoutSink;
+}
+
+function write(level: Level, msg: string, fields: LogFields = {}): void {
+  sink(JSON.stringify({ level, msg, time: new Date().toISOString(), ...fields }));
+}
+
+export const logger = {
+  info: (msg: string, fields?: LogFields) => write('info', msg, fields),
+  warn: (msg: string, fields?: LogFields) => write('warn', msg, fields),
+  error: (msg: string, fields?: LogFields) => write('error', msg, fields),
+};

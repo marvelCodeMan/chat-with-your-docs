@@ -1,5 +1,14 @@
 # 00 — Foundation
 
+> **As built (T1):** Node **26 LTS** (D15), not 22. pnpm **10.34.10** pinned via `packageManager`: corepack 0.33
+> cannot start pnpm 12's native binary, and Node 26 ships without corepack. **TypeScript 6.0**, not 7:
+> typescript-eslint and eslint-config-next accept `<6.1`. **ESLint 10** with a pnpm peer override; eslint-config-next
+> 16.5 patches its older plugins for ESLint 10 (`fixupPluginRules`). One root `eslint.config.js` lints every workspace,
+> so eslint-config-next is a root dev dependency. Prettier skips Markdown (docs are hand-wrapped). The api/web runtime
+> dependencies of later specs (multer, unpdf, transformers, openai) are added by the task that first uses them.
+> `next-env.d.ts` is generated, so it is gitignored. The PostToolUse hook is the script
+> `.claude/hooks/test-after-commit.mjs`.
+
 **Goal:** a clean clone runs with one command, every workspace typechecks, lints and tests, and
 every later spec has a config, DB, error and test harness to build on.
 **Rules served:** R2 (secrets & config hygiene, privacy-safe logging), R6 (transactions via `queryerFor`).

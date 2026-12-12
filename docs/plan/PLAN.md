@@ -67,6 +67,7 @@ the user's active document versions, and gated by a score threshold before any L
 | D12 | Precision over recall: answer precision ≥ 0.95 and abstain rate on unanswerable questions ≥ 0.90 come first; answer recall ≥ 0.75 is the accepted cost. `RETRIEVAL_MIN_SCORE` is tuned on a labelled evaluation set to meet them | user + mine, 2026-12-12 |
 | D13 | RAG has its own specs: 05 (indexing side), 06-rag (query side); the chat UI is 07 | user, 2026-12-12 |
 | D14 | On API start, every `processing` version is marked failed `INTERRUPTED` by one sweep not scoped by user (05 I2); assumes a single API instance | user, 2026-12-12 |
+| D15 | Node.js 26 LTS (latest LTS on 2026-12-12) instead of 22 LTS; lets the stack use current majors (Vitest 5, jsdom 31, tsup 9) that need Node ≥ 22.22 | user, 2026-12-12 |
 
 **Constraint from D10:** Groq free tier is ~8K tokens/min and ~200K tokens/day per model. Specs 05
 and 06 must cap prompt size (answer context ≈ 3K tokens, summary input ≈ 4K), honour `retry-after`

@@ -26,7 +26,7 @@ product, template, or RAG framework (no LangChain / LlamaIndex). Plain libraries
 
 ## Tech stack
 
-- TypeScript `strict` everywhere · Node.js 22 LTS · pnpm workspaces
+- TypeScript `strict` everywhere · Node.js 26 LTS · pnpm workspaces (pnpm 10, pinned via `packageManager`)
 - **Web:** Next.js (App Router) + Tailwind CSS; the browser calls only the web origin — Next rewrites `/api/*` to Express (same-origin cookie, no CORS)
 - **API:** Express 5 · `zod` for all input, env and LLM-JSON validation · `helmet`, `cookie-parser`, `express-rate-limit` (auth + chat) · built with `tsup`
 - **DB:** PostgreSQL 16 + pgvector (`pgvector/pgvector`, pg16), exact KNN scoped to the user (no ANN index); Postgres full-text search for the keyword half of hybrid retrieval · `pg` with hand-written SQL · numbered `.sql` migrations in `apps/api/migrations`
@@ -57,6 +57,7 @@ docker compose up               # everything
 pnpm dev                        # api + web watch mode (db: docker compose up db)
 pnpm test                       # all tests (unit + integration + flow)
 pnpm typecheck && pnpm lint
+pnpm verify                     # typecheck → lint → test (the pre-commit hook runs this)
 pnpm --filter api migrate
 ```
 Keep this list in sync with the real `package.json` scripts.
