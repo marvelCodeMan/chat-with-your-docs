@@ -10,6 +10,10 @@ Status: feature-complete for the first version: accounts, uploads with versionin
 the chat page, with an evaluation of retrieval and answer quality (section 3). Task history is in
 `docs/plan/PLAN.md`; a demo script is in `docs/DEMO.md`.
 
+**Demo video:** <https://drive.google.com/file/d/1utjQJiDDtDK5_23VjZMnbFr9k2-w979g/view?usp=sharing>: a short
+demo, then the decision I'd defend hardest (summarised at the start of section 4). The submission folder, with the
+video and links, is <https://drive.google.com/drive/folders/1pcRoXF0hTm23UINQrNDoM8KntVBXzYF2?usp=sharing>.
+
 ## 2. How to run it
 
 ### One command (Docker only)
@@ -240,6 +244,18 @@ part of `pnpm test`).
   are sent to the configured LLM provider — Groq by default.
 
 ## 4. Decisions and trade-offs
+
+**The decision I'd defend hardest: a wrong answer is worse than no answer.** The app answers only when it can show
+where the answer came from, and abstains otherwise. Three independent checks enforce this:
+
+1. A similarity score below `RETRIEVAL_MIN_SCORE` abstains without calling the LLM.
+2. The model may decline when the sources don't say.
+3. Every citation is checked server-side against the sources actually sent; an answer with no valid citation is
+   refused.
+
+On the labelled eval set this gives answer precision 0.96 and abstains on 15 of 15 unanswerable questions. The
+cost is recall (0.85): some answerable questions get "I couldn't find this", which is the right side to err on
+for users who make real decisions from these answers. The full argument is in `docs/DEMO.md`.
 
 Each decision names the alternative and why it lost. Smaller judgement calls are logged one per line in
 `docs/RULINGS.md`.
