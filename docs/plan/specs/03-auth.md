@@ -4,6 +4,7 @@
 > Field messages are fixed strings ("Enter a valid email address.", "Password must be 8 to 72 characters."), never zod's
 > text. On `/account`, a wrong password shows "Incorrect password." inside the dialog instead of the login form's
 > "Invalid email or password". `useAction.run` resolves `{ ok }` (spec 02), so a 204 with no body still counts as success.
+> Acceptance (this spec and 02) was run in Chromium against `docker compose` on 2026-12-12; all items passed.
 
 **Goal:** a visitor can sign up, log in, stay logged in across reloads, log out, and permanently
 delete their account; every other API route knows exactly which user is calling.

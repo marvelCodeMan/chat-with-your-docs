@@ -76,3 +76,20 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
 - **The fix:** `chat_test` now runs with `synchronous_commit = off`, removing the disk wait every test commit paid.
   If it recurs, the full log is saved before any rerun.
 - **Lesson:** on a flaky failure, save the complete output first; a rerun destroys the evidence.
+
+---
+
+**2026-12-12 · T7 ticked before its acceptance criteria were run**
+
+- **What the AI did:** committed T7 and reported it done after unit, integration and RTL tests passed, without
+  running the Acceptance lists in specs 02 and 03 against the real app. When it did, every page returned 404: `docker
+  compose up -d --build` rebuilt the web image but restarted the old, stopped pre-T5 web container instead of
+  recreating it. The AI then blamed a concurrent session for the newer image before checking timestamps, which
+  showed the image was its own build.
+- **How it was caught:** the user said to finish T7 first; reading the acceptance sections and running them
+  surfaced the 404s.
+- **The fix:** `docker compose up -d --force-recreate --no-deps web`, then every acceptance item from 02 and 03 was
+  run in Chromium through Playwright (two isolated accounts, logout across tabs, reloads, keyboard-only header and
+  dialog, 375 px, headers, account deletion). All passed; test accounts were deleted afterwards.
+- **Lesson:** a task is done when its spec's Acceptance list has been run against the composed app, and the
+  container's image ID matches the fresh build.
