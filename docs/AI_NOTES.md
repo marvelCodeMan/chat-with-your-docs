@@ -109,3 +109,14 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   in config, and a placeholder-secret check; each has a test.
 - **Lesson:** a header that crosses a proxy is client input unless the proxy provably overwrites it; read the
   proxy's code before trusting it.
+## 2026-12-12 · The post-commit hook tested the wrong checkout
+
+- **What the AI did:** wrote `.claude/hooks/test-after-commit.mjs` to run `pnpm test` in `$CLAUDE_PROJECT_DIR`,
+  assuming every commit is made in the project directory.
+- **How it was caught:** the first commit made from a git worktree (ingestion work, run alongside the main checkout)
+  reported failing tests that a rerun inside the worktree did not reproduce. The hook had tested the main checkout's
+  working tree, against the shared `chat_test` database that another session was using at the same moment.
+- **The fix:** the hook resolves the repo from the tool call's `cwd` (`git rev-parse --show-toplevel`), falling back
+  to the project directory. Each worktree also points `TEST_DATABASE_URL` at its own database in its `.env`, because
+  the test setup drops and rebuilds that database on every run.
+- **Lesson:** a hook that verifies "the committed tree" must locate that tree from the event, not from the session.
