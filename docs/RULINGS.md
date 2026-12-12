@@ -21,3 +21,19 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   1.0 is needed, and 0.8.7 has a month of use — moving to 1.0 later is a one-line change.
 - Ruling: Prettier ignores Markdown — docs and specs are hand-wrapped tables and prose that Prettier would reflow —
   Markdown formatting is checked only by review.
+- Ruling: one process-wide pg pool in `db/pool.ts`, reached through `queryerFor()`, instead of a pool passed to
+  `createApp` — the spec's `queryerFor(client?)` returns "the pool", so repositories need it without plumbing —
+  a test cannot give one app a broken pool (the health 503 path is untested for that reason).
+- Ruling: `chat_test` is dropped and rebuilt from the migrations on every test run — a test database must never drift
+  from the migrations, and checksum checks would otherwise block editing a not-yet-committed migration — test runs
+  pay ~100 ms of DDL.
+- Ruling: errors are logged as class + SQL state + stack frames, without the message line — pg messages and
+  thrown errors can embed row values (emails, document text), which R2 forbids in logs — a novel bug is harder to
+  diagnose from logs alone.
+- Ruling: `PAYLOAD_TOO_LARGE` (413) for JSON bodies over 100 kb — the body-parser error is a client error, not an
+  `INTERNAL` 500 — one more code in the shared union.
+- Ruling: `trust proxy = 1` — the Next.js rewrite is the single hop in front of the api, so `req.ip` (the auth rate
+  limit key) is the browser's address — someone calling the api port directly can spoof `X-Forwarded-For`; that port
+  is published for debugging only.
+- Ruling: tests use a fixed, test-only `JWT_SECRET` and `BCRYPT_COST=4` set in the Vitest config — deterministic
+  and fast; the database URLs still come from `.env` — none: the value never reaches a running server.

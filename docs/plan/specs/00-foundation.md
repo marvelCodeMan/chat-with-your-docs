@@ -8,6 +8,15 @@
 > dependencies of later specs (multer, unpdf, transformers, openai) are added by the task that first uses them.
 > `next-env.d.ts` is generated, so it is gitignored. The PostToolUse hook is the script
 > `.claude/hooks/test-after-commit.mjs`.
+>
+> **As built (T2):** `createApp(deps)` takes `{ config, mountExtra? }`. The pg pool is the one process-wide pool in
+> `db/pool.ts`, which `queryerFor()` returns, so it is not passed as a dependency. `mountExtra` mounts extra routes
+> before the 404 handler and is used only by tests (for example, a route that throws). In `test`, `config.databaseUrl`
+> is `TEST_DATABASE_URL`. The error-code union adds `PAYLOAD_TOO_LARGE` (413, for a JSON body over 100 kb). A
+> `VALIDATION_ERROR` message lists the invalid field paths. Errors are logged as class, SQL state and stack frames; the
+> message line is dropped because it can carry row values. Test global setup drops and re-creates the `public` schema
+> of `chat_test` and then migrates. The compose `db` service and `.env.example` land with T2 because the integration
+> tests need them; T3 adds the api and web services.
 
 **Goal:** a clean clone runs with one command, every workspace typechecks, lints and tests, and
 every later spec has a config, DB, error and test harness to build on.
