@@ -1,10 +1,9 @@
+import type { SourceType } from '@chat/shared';
 import { IngestionFailure } from '../ingestion/failures';
 import { buildLines } from './pdf/buildLines';
 import { extractPages } from './pdf/extractPages';
 import { extractUnits } from './text/extractUnits';
 import type { Unit } from './units';
-
-export type SourceType = 'pdf' | 'txt' | 'md';
 
 export type ParsedDocument = { units: Unit[]; pageCount: number | null };
 

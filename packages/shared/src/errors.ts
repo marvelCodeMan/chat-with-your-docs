@@ -13,6 +13,12 @@ export const ERROR_CODES = [
   'SOURCES_CHANGED',
   'LLM_BUSY',
   'LLM_UNAVAILABLE',
+  'FILE_REQUIRED',
+  'EMPTY_FILE',
+  'FILE_TOO_LARGE',
+  'UNSUPPORTED_FILE_TYPE',
+  'DOCUMENT_LIMIT_REACHED',
+  'VERSION_IN_PROGRESS',
 ] as const;
 
 export const ErrorCode = z.enum(ERROR_CODES);

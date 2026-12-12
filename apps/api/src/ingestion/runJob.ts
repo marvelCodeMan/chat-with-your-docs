@@ -1,9 +1,10 @@
+import type { SourceType } from '@chat/shared';
 import { describeError } from '../lib/describeError';
 import { logger, type LogFields } from '../lib/logger';
 import type { EmbeddingProvider } from '../providers/embedding/index';
 import type { LlmProvider } from '../providers/llm/index';
 import { chunkUnits } from '../rag/chunk';
-import { parseDocument, type SourceType } from '../rag/parseDocument';
+import { parseDocument } from '../rag/parseDocument';
 import { summarize } from '../rag/summarize';
 import { activateVersion } from './activateVersion';
 import { embedInBatches } from './embedInBatches';
