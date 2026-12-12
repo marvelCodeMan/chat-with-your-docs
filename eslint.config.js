@@ -7,6 +7,7 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 export default tseslint.config(
   {
     ignores: [
+      '.claude/worktrees/**',
       '**/node_modules/**',
       '**/dist/**',
       '**/.next/**',
