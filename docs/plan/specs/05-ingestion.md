@@ -3,7 +3,9 @@
 > **As built (T8):** offline loading sets `env.localModelPath = EMBEDDING_CACHE_DIR` (with `allowRemoteModels =
 > false`) rather than `env.cacheDir`: with remote models off, transformers.js 4.3 ignores the cache for the tokenizer.
 > `fetch-model` takes an optional target directory (the Docker build passes one). `LLM_REASONING_EFFORT` (06 Q19) is
-> added to config here, with the provider.
+> added to config here, with the provider. The PDF fixtures are built in memory by `test/fixtures/makePdf.ts` (same
+> raw-syntax approach, no files to keep in sync); the raw `/Encrypt` fixture makes pdf.js raise `PasswordException`, so
+> no `qpdf` file was needed. `failures.ts` landed with `extractPages`, which raises the I6/I7 codes.
 
 **Goal:** turn an uploaded file into page-numbered, table-aware, embedded chunks plus a summary and suggested
 questions. Then make it the document's active version in one transaction, or mark it `failed` with a reason a

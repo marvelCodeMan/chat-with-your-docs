@@ -93,3 +93,5 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: the `onnxruntime-node` install script stays unapproved in pnpm — the CPU binaries for linux/win32/darwin
   ship inside the package; the script only fetches optional GPU builds — none for CPU inference; pnpm prints an
   "ignored build scripts" notice on install.
+- Ruling: a PDF that opens with 0 pages fails as `UNREADABLE`, not `NO_TEXT_LAYER` — pdf.js recovers some damaged
+  files into an empty document, and "it looks scanned" would mislead — a genuinely empty PDF is called damaged.
