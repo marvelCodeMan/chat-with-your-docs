@@ -62,3 +62,17 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
 - **How it was caught:** the hook's report showed a test count larger than the commit could contain.
 - **The fix:** the husky pre-commit `verify` had already run on the exact committed tree, so that commit was green;
   from then on, the commit and the `stash pop` run in separate calls.
+
+---
+
+**2026-12-12 · A flaky failure was rerun before its log was kept**
+
+- **What the AI did:** one `pnpm verify` run failed 10 integration tests (FK violations, duplicate emails: signs of
+  one test's queries overlapping another's cleanup). The AI had filtered the output to error lines only, so the full
+  log, which would show whether a test timed out first, was gone; eight reruns all passed.
+- **How it was caught:** reconstructing the cause needed the missing log. The AI confirmed from Vitest's resolved
+  config that integration files do run one at a time, leaving a timed-out test (slow WAL flushes on the Docker
+  Desktop disk) as the most likely cause, but not a proven one.
+- **The fix:** `chat_test` now runs with `synchronous_commit = off`, removing the disk wait every test commit paid.
+  If it recurs, the full log is saved before any rerun.
+- **Lesson:** on a flaky failure, save the complete output first; a rerun destroys the evidence.

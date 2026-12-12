@@ -52,3 +52,6 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   double the budget by alternating endpoints — a user who fails signup several times then waits up to a minute to log in.
 - Ruling: the JWT `sub` must parse as a UUID before the user lookup — a forged or odd `sub` (only possible with the
   secret) would otherwise reach Postgres as an invalid uuid and become a 500 — none.
+- Ruling: `chat_test` runs with `synchronous_commit = off` (set per database by test global setup) — every autocommit
+  in a test waited for a WAL flush on a Docker Desktop disk; a test pushed past its timeout keeps running and collides
+  with the next test's cleanup — a crash can lose the last commits of a database that is rebuilt every run anyway.
