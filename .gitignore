@@ -1,0 +1,26 @@
+# dependencies and build output
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# local embedding model cache
+.models/
+
+# brief from the company: local reference only, not redistributed
+ViralLens_Take-Home__Chat_With_Your_Documents.pdf
+
+# personal Claude Code settings (project .claude/settings.json is tracked)
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
