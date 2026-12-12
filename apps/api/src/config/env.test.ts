@@ -182,4 +182,47 @@ describe('parseEnv', () => {
       'LLM_REASONING_EFFORT',
     ]);
   });
+
+  it('applies the RAG defaults from spec 06', () => {
+    const config = parseEnv(minimal);
+    expect(config.rag).toEqual({
+      minScore: 0.6,
+      topK: 8,
+      vectorK: 20,
+      keywordK: 20,
+      contextTokens: 3000,
+      historyTurns: 3,
+    });
+    expect(config.chatRateLimitPerMin).toBe(6);
+    expect(Object.isFrozen(config.rag)).toBe(true);
+  });
+
+  it('bounds the RAG tunables', () => {
+    expect(
+      captureError({
+        ...minimal,
+        RETRIEVAL_MIN_SCORE: '1.01',
+        TOP_K: '21',
+        VECTOR_K: '4',
+        KEYWORD_K: '101',
+        CONTEXT_TOKENS: '499',
+        HISTORY_TURNS: '11',
+        CHAT_RATE_LIMIT_PER_MIN: '0',
+      }).variables,
+    ).toEqual([
+      'RETRIEVAL_MIN_SCORE',
+      'TOP_K',
+      'VECTOR_K',
+      'KEYWORD_K',
+      'CONTEXT_TOKENS',
+      'HISTORY_TURNS',
+      'CHAT_RATE_LIMIT_PER_MIN',
+    ]);
+  });
+
+  it('accepts HISTORY_TURNS=0 (rewriting off) and a fractional RETRIEVAL_MIN_SCORE', () => {
+    const config = parseEnv({ ...minimal, HISTORY_TURNS: '0', RETRIEVAL_MIN_SCORE: '0.47' });
+    expect(config.rag.historyTurns).toBe(0);
+    expect(config.rag.minScore).toBe(0.47);
+  });
 });

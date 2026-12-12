@@ -33,6 +33,13 @@ const EnvSchema = z
     LLM_TIMEOUT_MS: z.coerce.number().int().min(1).default(30_000),
     LLM_REASONING_EFFORT: z.enum(['low', 'medium', 'high']).optional(),
     EMBEDDING_CACHE_DIR: z.string().min(1).default(DEFAULT_EMBEDDING_CACHE_DIR),
+    RETRIEVAL_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.6),
+    TOP_K: z.coerce.number().int().min(1).max(20).default(8),
+    VECTOR_K: z.coerce.number().int().min(5).max(100).default(20),
+    KEYWORD_K: z.coerce.number().int().min(5).max(100).default(20),
+    CONTEXT_TOKENS: z.coerce.number().int().min(500).max(6000).default(3000),
+    HISTORY_TURNS: z.coerce.number().int().min(0).max(10).default(3),
+    CHAT_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(6),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'test' && env.TEST_DATABASE_URL === undefined) {
@@ -88,6 +95,15 @@ export type Config = Readonly<{
     summaryInputTokens: number;
   }>;
   embedding: Readonly<{ cacheDir: string }>;
+  rag: Readonly<{
+    minScore: number;
+    topK: number;
+    vectorK: number;
+    keywordK: number;
+    contextTokens: number;
+    historyTurns: number;
+  }>;
+  chatRateLimitPerMin: number;
 }>;
 
 export class ConfigError extends Error {
@@ -131,5 +147,14 @@ export function parseEnv(source: Record<string, string | undefined>): Config {
       summaryInputTokens: env.SUMMARY_INPUT_TOKENS,
     }),
     embedding: Object.freeze({ cacheDir: env.EMBEDDING_CACHE_DIR }),
+    rag: Object.freeze({
+      minScore: env.RETRIEVAL_MIN_SCORE,
+      topK: env.TOP_K,
+      vectorK: env.VECTOR_K,
+      keywordK: env.KEYWORD_K,
+      contextTokens: env.CONTEXT_TOKENS,
+      historyTurns: env.HISTORY_TURNS,
+    }),
+    chatRateLimitPerMin: env.CHAT_RATE_LIMIT_PER_MIN,
   });
 }
