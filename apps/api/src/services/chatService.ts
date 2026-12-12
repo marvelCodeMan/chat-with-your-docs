@@ -1,4 +1,4 @@
-import { ChatTurn, Citation } from '@chat/shared';
+import { CHAT_HISTORY_LIMIT, ChatTurn, Citation } from '@chat/shared';
 import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pgErrorCode';
 import { AppError } from '../lib/appError';
 import { logger, type LogFields } from '../lib/logger';
@@ -18,7 +18,6 @@ import type { NewCitation, TurnRow } from '../repositories/chatRepo';
 import * as retrievalRepo from '../repositories/retrievalRepo';
 import type { RetrievedChunk } from '../repositories/retrievalRepo';
 
-export const HISTORY_PAGE = 50;
 const ANSWER_OUTPUT_TOKENS = 1500;
 const ANSWER_ATTEMPTS = 2;
 
@@ -260,7 +259,7 @@ export async function ask(userId: string, question: string, deps: ChatDeps): Pro
 }
 
 export async function listHistory(userId: string): Promise<ChatTurn[]> {
-  return (await chatRepo.listTurns(userId, HISTORY_PAGE)).map(toChatTurn);
+  return (await chatRepo.listTurns(userId, CHAT_HISTORY_LIMIT)).map(toChatTurn);
 }
 
 export async function clearHistory(userId: string): Promise<void> {

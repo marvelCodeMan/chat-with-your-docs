@@ -156,3 +156,8 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   callers that only check `ok` are unaffected.
 - Ruling: a failed-version line drops the template's period when the reason already ends a sentence — every
   `failureText` ends with one, so the spec's literal template would always print ".." — none.
+- Ruling: the 50-turn history window moved to `@chat/shared` as `CHAT_HISTORY_LIMIT` — the UI's "latest 50" note
+  must use the number the API applies, and a second literal would drift — none; the constant is additive.
+- Ruling: turns answered on the chat page are appended locally instead of re-fetching the history — the POST already
+  returns the stored turn, so a GET would only add a round trip — an `isOutdated` flag on an older turn can be stale
+  until the next page load (it is computed on read).

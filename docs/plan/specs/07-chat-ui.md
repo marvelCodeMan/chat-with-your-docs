@@ -1,5 +1,14 @@
 # 07 — Chat UI
 
+> **As built (T11):** the 50-turn window is `CHAT_HISTORY_LIMIT` in `@chat/shared`, used by the API's history read
+> and the UI note (it was `HISTORY_PAGE` in `chatService`). Turns answered in this session are appended to the loaded
+> history and the whole list is cut to the latest 50, matching what a reload shows. The `?q=` prefill is the
+> `usePrefillQuestion` hook in `AskForm.tsx`: it reads the param once as the textarea's initial value (no state set in
+> an effect) and removes it with `router.replace`; the page renders inside a Suspense boundary because of
+> `useSearchParams`. Citation element ids come from `components/chat/citationId.ts`, shared by the marker buttons and
+> the citation cards. The snippet "Show more" toggle appears for snippets over 160 characters. The log scrolls by
+> calling `scrollIntoView({ block: 'end' })` on an empty element after the last turn.
+
 **Goal:** one chat page where a user asks about their documents and sees, for each answer, exactly where it came
 from: numbered citations with document, page and snippet. Abstentions, older-version answers and AI outages each
 look clearly different from a normal answer.

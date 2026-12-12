@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const MAX_QUESTION_CHARS = 1000;
+export const CHAT_HISTORY_LIMIT = 50;
 
 // Postgres text cannot hold NUL, so it is refused here instead of failing as a 500 later.
 export const AskBody = z.object({

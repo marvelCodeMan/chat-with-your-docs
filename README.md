@@ -7,7 +7,8 @@ documents, with page-level citations, or an honest "I couldn't find this". The r
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
 Status: foundation, data model, auth (API and pages), the web shell, ingestion, documents (API and library page) and
-the chat API (retrieval + answers) are built; the RAG evaluation and the chat page are next (see `docs/plan/PLAN.md`).
+chat (API and page) are built; the answer-quality evaluation run and the final review are next (see
+`docs/plan/PLAN.md`).
 
 ## 2. How to run it
 
@@ -77,6 +78,12 @@ part of `pnpm test`).
   replace it or keep both; the server never guesses by filename. The list polls every 2 s while any version is
   processing and announces "ready" or "failed" through an `aria-live` region. Summaries, suggested questions,
   titles and failure reasons render as plain text.
+- **Chat page:** `/chat` shows the latest 50 turns and asks one question at a time. An answer's `[n]` markers become
+  buttons only when `n` is one of that turn's validated citations, and they jump to a citation card with the document
+  title, page, version and snippet. A citation of a replaced version is badged "Based on an older version", with an
+  **Ask again** button. Abstentions are styled apart from answers. If the request fails (AI busy or down, documents
+  changed, rate limit), the question goes back into the box and nothing is added to the log. A suggested question
+  (`/chat?q=…`) only fills the box; nothing is ever sent without the user pressing Send.
 
 - **Ingestion (R3, R4, R5):** an upload is parsed in-process by a FIFO queue that runs one job at a time (at most
   `INGEST_QUEUE_MAX` waiting; beyond that the version fails at once with "server busy"). PDFs are read page by page

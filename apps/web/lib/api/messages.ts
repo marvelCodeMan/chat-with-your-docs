@@ -19,6 +19,9 @@ const MESSAGES: Partial<Record<AppErrorCode, string>> = {
     'Only PDF, TXT and Markdown files are supported. Text files must be UTF-8.',
   DOCUMENT_LIMIT_REACHED: "You've reached the document limit. Delete one to upload another.",
   VERSION_IN_PROGRESS: 'A new version of this document is still processing.',
+  LLM_BUSY: 'The AI service is busy right now. Try again in a minute.',
+  LLM_UNAVAILABLE: "The AI service isn't responding. Try again shortly.",
+  SOURCES_CHANGED: 'Your documents changed while answering. Ask again.',
 };
 
 export function messageFor(code: AppErrorCode): string {
