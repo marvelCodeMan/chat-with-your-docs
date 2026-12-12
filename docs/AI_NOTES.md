@@ -132,3 +132,12 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   the same `<dir>/<model id>/` tree the download writes. `smoke:embed` now reports dim 384, related 0.72 vs
   unrelated 0.24.
 - **Lesson:** a provider behind a fake is only verified by running the real thing once; keep the manual smoke check.
+
+## 2026-12-12 · Retrieval ties broken by random ids, called "deterministic"
+
+- **What the AI did:** ordered equal full-text scores by chunk id in the retrieval SQL and described the retrieval
+  eval as deterministic. Chunk ids are random UUIDs, created again on every ingestion.
+- **How it was caught:** two `eval:retrieval` runs over identical documents reported different MRR (0.981, then
+  0.962): one evidence chunk swapped keyword rank with a tied neighbour.
+- **The fix:** keyword ties are ordered by vector distance (then id), and a test with four equal-score chunks checks
+  the order follows similarity. Two consecutive runs now give identical results.

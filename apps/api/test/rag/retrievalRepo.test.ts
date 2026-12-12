@@ -174,6 +174,28 @@ describe('searchActiveChunks: hybrid fusion', () => {
     expect(byId(rows, chunk)?.keywordRank).toBe(1);
   });
 
+  it('orders equal keyword scores by vector distance, not by chunk id', async () => {
+    const userId = await newUser();
+    const { versionId } = await activeDocument(userId);
+    const bySimilarity: string[] = [];
+    for (const [ordinal, similarity] of [0.2, 0.7, 0.4, 0.6].entries()) {
+      const id = await insertChunk(userId, versionId, {
+        ordinal,
+        content: 'Invoices are payable monthly.',
+        embedding: withSimilarity(similarity, ordinal + 1),
+      });
+      bySimilarity.push(id);
+    }
+
+    const rows = await searchActiveChunks(userId, QUERY, 'invoices', K);
+    const keywordOrder = rows
+      .filter((row) => row.keywordRank !== null)
+      .sort((x, y) => (x.keywordRank ?? 0) - (y.keywordRank ?? 0))
+      .map((row) => row.chunkId);
+
+    expect(keywordOrder).toEqual([1, 3, 2, 0].map((i) => bySimilarity[i]));
+  });
+
   it('survives a question with only stop words or tsquery syntax, using the vector half', async () => {
     const userId = await newUser();
     const { versionId } = await activeDocument(userId);
