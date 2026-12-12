@@ -159,3 +159,15 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   answered 400 "Invalid fields: activeVersion.readyAt" to a request that was perfectly valid.
 - **The fix:** both services shape responses through one helper, `lib/shapeResponse.ts`, which uses `safeParse`
   and throws a plain error (500). The fixture now sets `completed_at` as the pipeline does.
+
+## 2026-12-12 · `.env.example` broke the one-command run it documents
+
+- **What the AI did:** listed `EMBEDDING_CACHE_DIR=./.models` in `.env.example` for local development, while compose
+  loads the same `.env` into the API container with `env_file`. That value overrides the image's
+  `EMBEDDING_CACHE_DIR=/app/models`, so a reviewer following the README (`cp .env.example .env`) would get an API
+  that exits at startup with "embedding model not found", and a web service that never starts.
+- **How it was caught:** the final code review traced the variable through `env_file`; the author's own `.env` had
+  no such line, so `docker compose up` always worked locally.
+- **The fix:** compose sets `EMBEDDING_CACHE_DIR: /app/models` under the API's `environment:`, which wins over
+  `env_file`.
+- **Lesson:** test the run instructions with the example file, not with your own `.env`.

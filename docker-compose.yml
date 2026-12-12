@@ -24,6 +24,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      EMBEDDING_CACHE_DIR: /app/models
     depends_on:
       db:
         condition: service_healthy
