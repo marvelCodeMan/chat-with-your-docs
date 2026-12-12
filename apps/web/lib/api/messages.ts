@@ -12,6 +12,13 @@ const MESSAGES: Partial<Record<AppErrorCode, string>> = {
   UNAUTHENTICATED: 'Your session has ended. Please log in again.',
   INVALID_CREDENTIALS: 'Invalid email or password',
   EMAIL_TAKEN: 'An account with this email already exists',
+  FILE_REQUIRED: 'Choose a file to upload.',
+  EMPTY_FILE: 'This file is empty.',
+  FILE_TOO_LARGE: 'This file is larger than the upload limit.',
+  UNSUPPORTED_FILE_TYPE:
+    'Only PDF, TXT and Markdown files are supported. Text files must be UTF-8.',
+  DOCUMENT_LIMIT_REACHED: "You've reached the document limit. Delete one to upload another.",
+  VERSION_IN_PROGRESS: 'A new version of this document is still processing.',
 };
 
 export function messageFor(code: AppErrorCode): string {

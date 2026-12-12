@@ -151,3 +151,8 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: the upload enqueues the job before reading the response item — if that read failed after commit with the
   job not yet queued, the version would sit in `processing` until the next restart — the response may already show
   `ready` or `failed` for a very fast job, which the UI handles.
+- Ruling: `useAction` failures return the error with `{ ok: false }` — the delete dialog must close and reload on a
+  404 but stay open on other errors, and the hook's `error` state is not readable right after `run` resolves —
+  callers that only check `ok` are unaffected.
+- Ruling: a failed-version line drops the template's period when the reason already ends a sentence — every
+  `failureText` ends with one, so the spec's literal template would always print ".." — none.

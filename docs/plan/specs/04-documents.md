@@ -11,6 +11,13 @@
 > before it reads the response item, so a failed read cannot strand a version in `processing`. A row that breaks the
 > `DocumentItem` contract is a 500, not a `ZodError` (which the error middleware maps to 400). Fixture versions that
 > are not `processing` now get `completed_at`, as the pipeline sets it.
+>
+> **As built (T9, web):** a failed newer version reads "v{n} failed: {reason} Answers still use v{m}." without a
+> doubled period, because every failure reason is already a sentence. `useAction`'s failure result now carries the
+> error (`{ ok: false, error }`, `null` when the call was ignored as a double submit), so the delete dialog can tell a
+> 404 apart. `ConfirmDialog` labels itself with `useId` instead of a fixed id, because this page has two dialogs.
+> Status announcements compare each list with the previous one during render (no effect). The "Show more" toggle
+> appears for summaries over 280 characters. The 24 MB upload through the web origin (Acceptance) has not been run yet.
 
 **Goal:** a user can upload a PDF / TXT / Markdown file, watch it process, read its summary and suggested
 questions, replace it with a newer version, and delete it permanently. A user never sees or touches

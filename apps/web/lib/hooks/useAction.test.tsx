@@ -9,16 +9,16 @@ describe('useAction', () => {
     const fn = vi.fn(() => new Promise<string>((resolve) => (finish = () => resolve('done'))));
     const { result } = renderHook(() => useAction(fn));
 
-    let first: Promise<ActionResult<string>> = Promise.resolve({ ok: false });
+    let first: Promise<ActionResult<string>> = Promise.resolve({ ok: false, error: null });
     act(() => {
       first = result.current.run();
     });
-    let second: Promise<ActionResult<string>> = Promise.resolve({ ok: false });
+    let second: Promise<ActionResult<string>> = Promise.resolve({ ok: false, error: null });
     act(() => {
       second = result.current.run();
     });
     expect(result.current.pending).toBe(true);
-    expect(await second).toEqual({ ok: false });
+    expect(await second).toEqual({ ok: false, error: null });
 
     await act(async () => finish());
     expect(await first).toEqual({ ok: true, value: 'done' });
@@ -31,7 +31,9 @@ describe('useAction', () => {
       useAction(() => Promise.reject(new ApiError(409, 'EMAIL_TAKEN', 'x'))),
     );
     await act(async () => {
-      expect(await result.current.run()).toEqual({ ok: false });
+      const outcome = await result.current.run();
+      expect(outcome.ok).toBe(false);
+      expect(outcome.ok ? null : outcome.error?.code).toBe('EMAIL_TAKEN');
     });
     expect(result.current.error?.code).toBe('EMAIL_TAKEN');
   });

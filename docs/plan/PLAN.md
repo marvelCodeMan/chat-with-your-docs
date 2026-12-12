@@ -88,7 +88,7 @@ Budget ≈ 6h40m. Times are targets; if a task overruns by 50%, stop and re-scop
   config, auth middleware and the DB helpers are what every later task builds on. Fix all findings
   in one wave; if ≥7 major findings, review again after the fixes.
 - [x] **T8 — Ingestion pipeline** (0:50) → [05](specs/05-ingestion.md)
-- [ ] **T9 — Documents API + library UI** (0:40) → [04](specs/04-documents.md)
+- [x] **T9 — Documents API + library UI** (0:40) → [04](specs/04-documents.md)
 - [x] **T10 — Retrieval + answer API** (0:45) → [06](specs/06-rag.md)
 - [ ] **T10b — RAG evaluation + threshold tuning** (0:25) → [06](specs/06-rag.md) §Evaluation
 - [ ] **T11 — Chat UI** (0:30) → [07](specs/07-chat-ui.md)

@@ -150,3 +150,12 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   The stored chunk read `60 days’ written notice`: pdf.js decodes the base-14 font's quote as a typographic `’`.
 - **The fix:** the evidence string is `60 days`; evidence strings avoid quotes. Retrieval itself had found the right
   chunk; only the label was wrong.
+
+## 2026-12-12 · A server-side schema failure reported as the user's bad request
+
+- **What the AI did:** shaped API responses with `Schema.parse(...)` in services (first in `chatService`). A row that
+  breaks the contract throws a `ZodError`, which the error middleware maps to 400 `VALIDATION_ERROR`.
+- **How it was caught:** a T9 test fixture left `completed_at` NULL on a ready version, and replacing a document
+  answered 400 "Invalid fields: activeVersion.readyAt" to a request that was perfectly valid.
+- **The fix:** the documents service uses `safeParse` and throws a plain error (500). The fixture now sets
+  `completed_at` as the pipeline does. `chatService` still has the pattern; it is reported for the final review.

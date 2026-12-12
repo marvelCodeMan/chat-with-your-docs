@@ -6,9 +6,8 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model, auth (API and pages), the web shell, ingestion, the documents API and the chat API
-(retrieval + answers) are built; the library page, the RAG evaluation and the chat page are next (see
-`docs/plan/PLAN.md`).
+Status: foundation, data model, auth (API and pages), the web shell, ingestion, documents (API and library page) and
+the chat API (retrieval + answers) are built; the RAG evaluation and the chat page are next (see `docs/plan/PLAN.md`).
 
 ## 2. How to run it
 
@@ -73,6 +72,11 @@ part of `pnpm test`).
   the same document, refused with 409 while another version is still processing; the previous version keeps
   answering until the new one is ready. Any id that is not the caller's (someone else's, unknown or malformed) gets
   the same 404 body. Deleting a document is one SQL statement that also removes every chat turn that cited it.
+- **Library page:** `/documents` checks type, size and the document cap in the browser against the limits the API
+  returns, so a doomed upload never leaves the tab. A file whose name matches an existing document asks whether to
+  replace it or keep both; the server never guesses by filename. The list polls every 2 s while any version is
+  processing and announces "ready" or "failed" through an `aria-live` region. Summaries, suggested questions,
+  titles and failure reasons render as plain text.
 
 - **Ingestion (R3, R4, R5):** an upload is parsed in-process by a FIFO queue that runs one job at a time (at most
   `INGEST_QUEUE_MAX` waiting; beyond that the version fails at once with "server busy"). PDFs are read page by page

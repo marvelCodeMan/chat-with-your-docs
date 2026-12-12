@@ -63,4 +63,16 @@ describe('ConfirmDialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
+
+  it('labels each dialog by its own title when several are on one page', () => {
+    const noop = () => Promise.resolve();
+    render(
+      <>
+        <ConfirmDialog open title="First" confirmLabel="A" onConfirm={noop} onClose={() => {}} />
+        <ConfirmDialog open title="Second" confirmLabel="B" onConfirm={noop} onClose={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole('dialog', { name: 'First' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Second' })).toBeInTheDocument();
+  });
 });
