@@ -6,8 +6,9 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model, auth (API and pages), the web shell, ingestion and the chat API (retrieval + answers)
-are built; the documents API, the RAG evaluation and the chat page are next (see `docs/plan/PLAN.md`).
+Status: foundation, data model, auth (API and pages), the web shell, ingestion, the documents API and the chat API
+(retrieval + answers) are built; the library page, the RAG evaluation and the chat page are next (see
+`docs/plan/PLAN.md`).
 
 ## 2. How to run it
 
@@ -61,7 +62,17 @@ part of `pnpm test`).
   response is parsed with the shared zod schema, and all API text renders as plain text (`dangerouslySetInnerHTML`
   is a lint error). Logging out, an expired session and account deletion all end with a full page load, so no state
   from one user survives in the tab.
-- **Logs:** JSON lines with ids, status codes and timings only; never emails, document text, questions or answers.
+- **Logs:** JSON lines with ids, status codes and timings only; never emails, filenames, document text, questions or
+  answers.
+- **Documents API (R2, R3, R4, R6):** `GET/POST /api/documents`, `POST /api/documents/:id/versions` (replace),
+  `DELETE /api/documents/:id`. An upload is one file of at most `MAX_UPLOAD_MB`, held only in memory; its type comes
+  from the extension and must match the content (`%PDF-` for PDFs, strict UTF-8 without NUL bytes for TXT/MD).
+  Filenames are reduced to a cleaned base name. The version row is committed as `processing` and only then handed to
+  the ingestion queue, and the request returns `202`. A user has at most `MAX_DOCUMENTS_PER_USER` documents; the check
+  locks the user's row, so two concurrent uploads cannot both take the last slot. A replacement is a new version of
+  the same document, refused with 409 while another version is still processing; the previous version keeps
+  answering until the new one is ready. Any id that is not the caller's (someone else's, unknown or malformed) gets
+  the same 404 body. Deleting a document is one SQL statement that also removes every chat turn that cited it.
 
 - **Ingestion (R3, R4, R5):** an upload is parsed in-process by a FIFO queue that runs one job at a time (at most
   `INGEST_QUEUE_MAX` waiting; beyond that the version fails at once with "server busy"). PDFs are read page by page

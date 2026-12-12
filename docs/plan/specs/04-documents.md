@@ -1,5 +1,17 @@
 # 04 — Documents
 
+> **As built (T9, API):** `SourceType` and the extension map live once in `@chat/shared` (`sourceTypeForFilename`,
+> `UPLOAD_ACCEPT`), used by `inspectUpload`, ingestion and the web pre-check. The file type is checked before
+> emptiness, so an empty `.docx` is 415. `lockUserAndCount` is **two statements** (lock the user row, then count):
+> in READ COMMITTED a count inside the locking statement keeps the snapshot from before the lock wait and would miss
+> an upload that committed meanwhile. `:id` is validated once, by `router.param`, before the upload body is parsed.
+> Every multer error other than `LIMIT_FILE_SIZE` (including a malformed multipart body) is 400 `VALIDATION_ERROR`;
+> `uploadedFile(req)` in `middleware/uploadFile.ts` throws `FILE_REQUIRED`. `createApp` takes the `ingestion` queue
+> as a dependency: `server.ts` builds the real one, tests pass `test/helpers/recordingQueue.ts`. The service enqueues
+> before it reads the response item, so a failed read cannot strand a version in `processing`. A row that breaks the
+> `DocumentItem` contract is a 500, not a `ZodError` (which the error middleware maps to 400). Fixture versions that
+> are not `processing` now get `completed_at`, as the pipeline sets it.
+
 **Goal:** a user can upload a PDF / TXT / Markdown file, watch it process, read its summary and suggested
 questions, replace it with a newer version, and delete it permanently. A user never sees or touches
 another user's documents.

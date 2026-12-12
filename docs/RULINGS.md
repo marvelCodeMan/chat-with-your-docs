@@ -140,3 +140,14 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: `eval:answers` clears the chat before every question that is not a follow-up — otherwise every question
   after the first is rewritten against unrelated history, which spends quota and measures something users rarely do —
   rewrites are exercised only by the three follow-up pairs.
+- Ruling: the document cap locks the user row and counts in a second statement — READ COMMITTED gives each statement
+  a fresh snapshot, so only a separate count sees an upload that committed while this one waited for the lock — one
+  extra round trip per upload.
+- Ruling: a library row that fails the `DocumentItem` schema is a 500, not a 400 — a `ZodError` reaching the error
+  middleware is reported as the client's `VALIDATION_ERROR`, which would blame the user for a server bug — none;
+  `chatService` still parses with `ChatTurn.parse` and has the same 400 mislabel (reported, not fixed in T9).
+- Ruling: every multer error except the size limit is 400 `VALIDATION_ERROR` — a wrong field name, a second file and a
+  truncated multipart body are all the client's request — a genuine server-side stream failure would read as a 400.
+- Ruling: the upload enqueues the job before reading the response item — if that read failed after commit with the
+  job not yet queued, the version would sit in `processing` until the next restart — the response may already show
+  `ready` or `failed` for a very fast job, which the UI handles.

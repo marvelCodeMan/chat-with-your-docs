@@ -39,8 +39,11 @@ export function insertVersion(
     options.failureReason !== undefined ? options.failureReason : status === 'failed' ? 'x' : null;
   return insertReturningId(
     `INSERT INTO document_versions
-       (document_id, user_id, version_no, filename, source_type, size_bytes, status, failure_reason)
-     VALUES ($1, $2, $3, 'doc.pdf', 'pdf', 100, $4, $5) RETURNING id`,
+       (document_id, user_id, version_no, filename, source_type, size_bytes, status, failure_reason,
+        completed_at)
+     VALUES ($1, $2, $3, 'doc.pdf', 'pdf', 100, $4, $5,
+             CASE WHEN $4 = 'processing' THEN NULL ELSE now() END)
+     RETURNING id`,
     [documentId, userId, options.versionNo ?? 1, status, failureReason],
   );
 }
