@@ -157,5 +157,5 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   breaks the contract throws a `ZodError`, which the error middleware maps to 400 `VALIDATION_ERROR`.
 - **How it was caught:** a T9 test fixture left `completed_at` NULL on a ready version, and replacing a document
   answered 400 "Invalid fields: activeVersion.readyAt" to a request that was perfectly valid.
-- **The fix:** the documents service uses `safeParse` and throws a plain error (500). The fixture now sets
-  `completed_at` as the pipeline does. `chatService` still has the pattern; it is reported for the final review.
+- **The fix:** both services shape responses through one helper, `lib/shapeResponse.ts`, which uses `safeParse`
+  and throws a plain error (500). The fixture now sets `completed_at` as the pipeline does.

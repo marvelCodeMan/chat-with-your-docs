@@ -1,7 +1,8 @@
-import { CHAT_HISTORY_LIMIT, ChatTurn, Citation } from '@chat/shared';
+import { CHAT_HISTORY_LIMIT, ChatTurn } from '@chat/shared';
 import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pgErrorCode';
 import { AppError } from '../lib/appError';
 import { logger, type LogFields } from '../lib/logger';
+import { shapeResponse } from '../lib/shapeResponse';
 import type { EmbeddingProvider } from '../providers/embedding/index';
 import { LlmBusyError, LlmInvalidOutputError, isLlmError } from '../providers/llm/errors';
 import type { LlmProvider, LlmUsage } from '../providers/llm/index';
@@ -44,11 +45,7 @@ const sourcesChanged = () =>
   new AppError(409, 'SOURCES_CHANGED', 'Your documents changed while answering. Ask again.');
 
 function toChatTurn(row: TurnRow): ChatTurn {
-  return ChatTurn.parse({
-    ...row,
-    createdAt: row.createdAt.toISOString(),
-    citations: Citation.array().parse(row.citations),
-  });
+  return shapeResponse(ChatTurn, { ...row, createdAt: row.createdAt.toISOString() }, 'chat turn');
 }
 
 async function timed<T>(stats: Stats, field: keyof Stats, work: () => Promise<T>): Promise<T> {

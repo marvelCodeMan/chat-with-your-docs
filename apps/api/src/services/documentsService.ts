@@ -3,6 +3,7 @@ import { withTransaction } from '../db/withTransaction';
 import type { IngestionQueue } from '../ingestion/queue';
 import { AppError } from '../lib/appError';
 import { logger } from '../lib/logger';
+import { shapeResponse } from '../lib/shapeResponse';
 import { inspectUpload } from '../lib/uploads/inspectUpload';
 import type { UploadedFile } from '../middleware/uploadFile';
 import * as documentsRepo from '../repositories/documentsRepo';
@@ -17,35 +18,36 @@ export const documentNotFound = () => new AppError(404, 'NOT_FOUND', 'Document n
 type Created = { documentId: string; versionId: string };
 
 function toDocumentItem(row: DocumentRow): DocumentItem {
-  const item = DocumentItem.safeParse({
-    id: row.id,
-    title: row.title,
-    createdAt: row.createdAt.toISOString(),
-    activeVersion:
-      row.activeVersionId === null
-        ? null
-        : {
-            versionId: row.activeVersionId,
-            versionNo: row.activeVersionNo,
-            filename: row.activeFilename,
-            sourceType: row.activeSourceType,
-            pageCount: row.activePageCount,
-            summary: row.activeSummary,
-            suggestedQuestions: row.activeQuestions,
-            readyAt: row.activeReadyAt?.toISOString(),
-          },
-    latestVersion: {
-      versionId: row.latestVersionId,
-      versionNo: row.latestVersionNo,
-      filename: row.latestFilename,
-      status: row.latestStatus,
-      failureReason: row.latestFailureReason,
-      createdAt: row.latestCreatedAt.toISOString(),
+  return shapeResponse(
+    DocumentItem,
+    {
+      id: row.id,
+      title: row.title,
+      createdAt: row.createdAt.toISOString(),
+      activeVersion:
+        row.activeVersionId === null
+          ? null
+          : {
+              versionId: row.activeVersionId,
+              versionNo: row.activeVersionNo,
+              filename: row.activeFilename,
+              sourceType: row.activeSourceType,
+              pageCount: row.activePageCount,
+              summary: row.activeSummary,
+              suggestedQuestions: row.activeQuestions,
+              readyAt: row.activeReadyAt?.toISOString(),
+            },
+      latestVersion: {
+        versionId: row.latestVersionId,
+        versionNo: row.latestVersionNo,
+        filename: row.latestFilename,
+        status: row.latestStatus,
+        failureReason: row.latestFailureReason,
+        createdAt: row.latestCreatedAt.toISOString(),
+      },
     },
-  });
-  // Not a ZodError: a row that breaks the contract is a server bug (500), not a bad request (400).
-  if (!item.success) throw new Error('document row does not match DocumentItem');
-  return item.data;
+    'document',
+  );
 }
 
 function inspect(file: UploadedFile): NewVersion {

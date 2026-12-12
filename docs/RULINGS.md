@@ -145,7 +145,7 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   extra round trip per upload.
 - Ruling: a library row that fails the `DocumentItem` schema is a 500, not a 400 — a `ZodError` reaching the error
   middleware is reported as the client's `VALIDATION_ERROR`, which would blame the user for a server bug — none;
-  `chatService` still parses with `ChatTurn.parse` and has the same 400 mislabel (reported, not fixed in T9).
+  the final review moved chat turns onto the same `shapeResponse` helper.
 - Ruling: every multer error except the size limit is 400 `VALIDATION_ERROR` — a wrong field name, a second file and a
   truncated multipart body are all the client's request — a genuine server-side stream failure would read as a 400.
 - Ruling: the upload enqueues the job before reading the response item — if that read failed after commit with the
