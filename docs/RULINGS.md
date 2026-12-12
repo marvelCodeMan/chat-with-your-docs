@@ -73,3 +73,7 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: compose publishes Postgres and the api on 127.0.0.1 only; web stays on all interfaces — the database
   holds every tenant's data behind a placeholder-able password — reaching the api or db from another machine needs
   an SSH tunnel.
+- Ruling: in PDF line building (05 I4), "line height" is 1.2 × the font size, so a new paragraph starts when the
+  baseline gap exceeds 1.44 × the font size — pdf.js gives no line height, and 1.2 is the usual single-spaced
+  leading — a PDF with looser leading reads every line as its own paragraph; units stay whole either way, so only
+  chunk packing changes.
