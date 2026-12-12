@@ -12,6 +12,92 @@ the chat page, with an evaluation of retrieval and answer quality (section 3). T
 
 ## 2. How to run it
 
+### One command (Docker only)
+
+```bash
+cp .env.example .env          # then set the three values below
+docker compose up --build     # db + api + web; open http://localhost:3000
+```
+
+In `.env`, set:
+
+- `POSTGRES_PASSWORD`: any password (use the same one in `DATABASE_URL` / `TEST_DATABASE_URL` if you also run
+  `pnpm dev` or the tests).
+- `JWT_SECRET`: at least 32 random characters (`node -e "console.log(crypto.randomBytes(32).toString('hex'))"`).
+- `LLM_API_KEY`: a free Groq API key from <https://console.groq.com/keys>, or the key of another provider (see
+  below). The API refuses to start without one.
+
+The first build takes a few minutes: it installs dependencies and bakes the embedding model into the API image.
+Migrations run when the API starts. `docker compose down` stops everything and keeps the data; `docker compose down
+-v` also deletes the database.
+
+### The LLM: which model, and its rate limits
+
+The LLM is gpt-oss (open-weight), called through Groq's OpenAI-compatible API on the free tier by default:
+
+| Job | Variable | Default model |
+|---|---|---|
+| Answering questions | `LLM_ANSWER_MODEL` | `openai/gpt-oss-120b` |
+| Document summary + suggested questions; rewriting follow-up questions | `LLM_SUMMARY_MODEL` | `openai/gpt-oss-20b` |
+
+Embeddings (`bge-small-en-v1.5`) run locally inside the API: no key, no rate limit, and document text is only sent to
+the LLM provider as the context of a question or summary.
+
+**Groq free-tier limits** (as published at <https://console.groq.com/docs/rate-limits> in December 2026; they apply
+per Groq organisation and separately to each model — check yours at <https://console.groq.com/settings/limits>):
+
+| Model | Requests / min | Requests / day | Tokens / min | Tokens / day |
+|---|---|---|---|---|
+| `openai/gpt-oss-120b` | 30 | 1,000 | 8,000 | 200,000 |
+| `openai/gpt-oss-20b` | 30 | 1,000 | 8,000 | 200,000 |
+
+What that means for this app (estimates; the API logs each question's token usage):
+
+- **Tokens, not requests, run out first.** One answer costs about 1,500 tokens on the 120b model with small
+  documents and up to about 4,000 when the full `CONTEXT_TOKENS=3000` of context is used. That is roughly 2–5
+  questions a minute and 50–130 a day.
+- **Uploads use the 20b model.** One summary costs up to about 5,000 tokens, so only one or two documents a
+  minute get summarised without waiting. Follow-up rewrites use the same model.
+- **All users share one key**, so these limits are for the whole deployment, not per user.
+
+How the app behaves at the limit:
+
+- `CHAT_RATE_LIMIT_PER_MIN=6` caps questions per user before Groq does, and `LLM_REASONING_EFFORT=low` keeps
+  gpt-oss's reasoning tokens down.
+- A question that hits Groq's limit (HTTP 429) is not retried and nothing is saved. The chat shows "The AI service
+  is busy right now. Try again in a minute."
+- If the rewrite of a follow-up question fails, the app searches the question as typed. A bare "And in
+  September?" then usually gets "I couldn't find this". Asking again a few seconds later fixes it.
+- A summary that hits the limit is retried up to three times, honouring Groq's `retry-after` (at most 45 s of
+  waiting in total). If it still fails, the document is Ready and searchable, and shows "Summary unavailable".
+- `pnpm --filter api eval:answers` spends the same quota.
+
+To get more headroom, use Groq's paid Developer plan, or another provider.
+
+### Using another model or provider
+
+The app talks to any OpenAI-compatible Chat Completions endpoint, so switching needs only `.env`. Then run
+`docker compose up -d` to restart the API with the new values; no rebuild is needed.
+
+| Provider | `LLM_BASE_URL` | `LLM_ANSWER_MODEL` / `LLM_SUMMARY_MODEL` | `LLM_API_KEY` |
+|---|---|---|---|
+| Groq (default) | `https://api.groq.com/openai/v1` | `openai/gpt-oss-120b` / `openai/gpt-oss-20b` | Groq key |
+| OpenRouter | `https://openrouter.ai/api/v1` | `openai/gpt-oss-120b` / `openai/gpt-oss-20b` | OpenRouter key |
+| Ollama (local, no rate limit) | `http://host.docker.internal:11434/v1` under Docker Desktop, `http://localhost:11434/v1` with `pnpm dev` | e.g. `gpt-oss:20b` for both, after `ollama pull gpt-oss:20b` | any non-empty value, e.g. `ollama` |
+| OpenAI | `https://api.openai.com/v1` | any chat model on your account | OpenAI key |
+
+The model must support JSON mode (`response_format: json_object`), because summaries are parsed as JSON.
+
+`LLM_REASONING_EFFORT` is sent as `reasoning_effort`. Leave it empty for a model that is not a reasoning model,
+because some providers reject the parameter.
+
+A local model is slower, so raise `LLM_TIMEOUT_MS` (e.g. `120000`).
+
+`RETRIEVAL_MIN_SCORE` belongs to the embedding model, not the LLM, so it does not need retuning. Answer quality
+does change with the model, though; `pnpm --filter api eval:answers` measures it.
+
+### Development (hot reload)
+
 Requirements: Docker, Node.js 26 LTS, pnpm 10 (`npm i -g pnpm@10.34.10`, or corepack on Node ≤ 24).
 
 ```bash
@@ -22,6 +108,8 @@ pnpm --filter api fetch-model # download the embedding model (~35 MB) into apps/
 pnpm --filter api migrate     # apply migrations to DATABASE_URL
 pnpm dev                      # api on :4000, web on :3000
 ```
+
+### Tests
 
 Tests (need `docker compose up db`; integration tests fail loudly if the database is unreachable):
 
