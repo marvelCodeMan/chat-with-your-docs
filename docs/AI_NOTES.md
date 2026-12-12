@@ -38,3 +38,27 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
 - **How it was caught:** the user asked "Are you sure about the schema?", which prompted a line-by-line re-review.
 - **The fix:** 01 M14 now requires one statement (a data-modifying CTE) that deletes the citing turns and the document
   from the same snapshot. A delete-order test fails if the statement is ever split in the wrong order.
+
+---
+
+**2026-12-12 · Diagnosed slow test cleanup as lock contention; it was disk sync**
+
+- **What the AI did:** six data-model tests timed out in `beforeEach` on `TRUNCATE … CASCADE`. The AI assumed another
+  test file was holding a lock and started looking for a leaked transaction.
+- **How it was caught:** sampling `pg_stat_activity` during a full run showed the TRUNCATE `active` on wait event
+  `IO:DataFileImmediateSync` with no blocker: TRUNCATE fsyncs new relation files, and a parallel `docker compose build`
+  was saturating the Docker Desktop disk.
+- **The fix:** the harness clears tables with child-first `DELETE` (no new files, no fsync); the integration run went
+  from 13 s to 5 s and no longer depends on disk load. Spec 01 carries an "As built" note.
+- **Lesson:** measure before theorising: one look at the wait event named the cause.
+
+---
+
+**2026-12-12 · Post-commit test ran on the working tree, not the commit**
+
+- **What the AI did:** to keep later work out of the T3 commit, it stashed unstaged files, committed and ran
+  `git stash pop` in the same shell call. The Claude Code PostToolUse hook fires after the whole call, so its
+  `pnpm test` ran on the restored working tree (59 tests), not the committed tree.
+- **How it was caught:** the hook's report showed a test count larger than the commit could contain.
+- **The fix:** the husky pre-commit `verify` had already run on the exact committed tree, so that commit was green;
+  from then on, the commit and the `stash pop` run in separate calls.
