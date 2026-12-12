@@ -48,3 +48,7 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   13 s → 5 s) — a future table must be added to the ordered list; the "list = tables" test catches an omission.
 - Ruling: build 04's `deleteWithCitingTurns` in T4 — 01's delete-order guard tests are specified against it, and the
   R6 hole it closes is a schema property — 04 inherits a function it did not design (it matches 04's module table).
+- Ruling: signup and login share one per-IP limiter (one budget of `AUTH_RATE_LIMIT_PER_MIN`) — an attacker cannot
+  double the budget by alternating endpoints — a user who fails signup several times then waits up to a minute to log in.
+- Ruling: the JWT `sub` must parse as a UUID before the user lookup — a forged or odd `sub` (only possible with the
+  secret) would otherwise reach Postgres as an invalid uuid and become a 500 — none.

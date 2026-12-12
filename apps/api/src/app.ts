@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { requestId } from './middleware/requestId';
 import { requestLog } from './middleware/requestLog';
+import { authRouter } from './routes/auth';
 import { healthRouter } from './routes/health';
 
 export type AppDeps = {
@@ -13,7 +14,7 @@ export type AppDeps = {
   mountExtra?: (api: Router) => void;
 };
 
-export function createApp({ mountExtra }: AppDeps): Express {
+export function createApp({ config, mountExtra }: AppDeps): Express {
   const app = express();
   // Next.js rewrites are the single proxy hop, so req.ip is the browser's address.
   app.set('trust proxy', 1);
@@ -26,6 +27,7 @@ export function createApp({ mountExtra }: AppDeps): Express {
 
   const api = Router();
   api.use('/health', healthRouter());
+  api.use('/auth', authRouter(config));
   mountExtra?.(api);
   app.use('/api', api);
 

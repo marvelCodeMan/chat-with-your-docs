@@ -6,7 +6,8 @@ A multi-user web app: sign up, upload PDF / TXT / Markdown files, and ask questi
 documents, with page-level citations, or an honest "I couldn't find this". The retrieval-augmented generation (RAG)
 pipeline is built from scratch: no RAG framework, no "chat with your docs" product.
 
-Status: foundation, data model and auth API are in progress; see `docs/plan/PLAN.md`.
+Status: foundation, data model and auth API are built; the document, ingestion, RAG and chat tasks are next
+(see `docs/plan/PLAN.md`).
 
 ## 2. How to run it
 
@@ -31,7 +32,20 @@ Every environment variable is listed with a placeholder in `.env.example`.
 
 ## 3. How it works
 
-_To be written as the pipeline is built._
+- **Architecture:** browser → Next.js (:3000) → `/api/*` rewrite → Express (:4000) → Postgres 16 + pgvector. The
+  browser only ever talks to the web origin, so the session cookie is first-party and there is no CORS.
+- **Auth:** email + password (bcrypt), a 7-day HS256 JWT in an httpOnly, SameSite=Lax cookie. Every request re-checks
+  that the user row still exists, so a deleted account's token stops working at once. Login failures return one
+  identical 401 whether the email exists or not (and run a dummy bcrypt compare so timing matches). Signup and login
+  are rate-limited per IP.
+- **Isolation (R2), so far:** every user-data table carries `user_id`, and child tables reference parents through
+  composite `(id, user_id)` foreign keys, so the database itself refuses a row that points at another user's data.
+  `userId` comes only from the verified session, never from a request body or path.
+- **Hard delete (R6), so far:** deleting an account cascades through every table; deleting a document removes the chat
+  turns that cited it in the same SQL statement (see `docs/plan/specs/01-data-model.md` M14).
+- **Logs:** JSON lines with ids, status codes and timings only; never emails, document text, questions or answers.
+
+_Ingestion, retrieval and the answer pipeline are described as they are built._
 
 ## 4. Decisions and trade-offs
 
