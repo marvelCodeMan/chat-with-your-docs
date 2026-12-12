@@ -37,3 +37,9 @@ Judgement calls made inside agreed work, settled without stopping. Format:
   is published for debugging only.
 - Ruling: tests use a fixed, test-only `JWT_SECRET` and `BCRYPT_COST=4` set in the Vitest config — deterministic
   and fast; the database URLs still come from `.env` — none: the value never reaches a running server.
+- Ruling: only `db` and `api` get `env_file: .env`; the web container gets none — it needs no secrets, and the JWT
+  secret and LLM key should not sit in a process that does not use them — adding a web runtime variable later means
+  listing it explicitly in compose.
+- Ruling: compose runs the api with `NODE_ENV=production`, so the session cookie is `Secure` — browsers treat
+  `http://localhost` as a secure context, so it works locally; serving the stack over plain http on another host would
+  drop the cookie — run behind TLS or override `NODE_ENV` there.

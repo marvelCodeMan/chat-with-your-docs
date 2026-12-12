@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+.git
+.env
+.env.*
+!.env.example
+.claude
+.husky
+.models
+docs
+ViralLens_Take-Home__Chat_With_Your_Documents.pdf

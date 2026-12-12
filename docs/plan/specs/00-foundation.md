@@ -17,6 +17,13 @@
 > message line is dropped because it can carry row values. Test global setup drops and re-creates the `public` schema
 > of `chat_test` and then migrates. The compose `db` service and `.env.example` land with T2 because the integration
 > tests need them; T3 adds the api and web services.
+>
+> **As built (T3):** the Dockerfiles live in `docker/` (`api.Dockerfile`, `web.Dockerfile`; the build context is the
+> repo root). Base image `node:26.15.0-slim` (Debian). The api runtime is `pnpm deploy --prod` output plus `dist/` and
+> `migrations/`, run as the `node` user. `API_INTERNAL_URL` is a web **build argument**, because Next.js resolves
+> rewrite destinations at build time. Only `db` and `api` read `.env`: the web container needs no secrets, so it does
+> not get the JWT secret or the LLM key. In compose the api runs with `NODE_ENV=production` and has a healthcheck
+> (`/api/health`); web waits until the api is healthy.
 
 **Goal:** a clean clone runs with one command, every workspace typechecks, lints and tests, and
 every later spec has a config, DB, error and test harness to build on.
