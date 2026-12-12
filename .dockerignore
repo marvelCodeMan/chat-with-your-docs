@@ -10,6 +10,6 @@
 !.env.example
 .claude
 .husky
-.models
+**/.models
 docs
 ViralLens_Take-Home__Chat_With_Your_Documents.pdf

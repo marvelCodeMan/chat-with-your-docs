@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const DEFAULT_EMBEDDING_CACHE_DIR = './.models';
+
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/ });
 
 const databaseName = (url: string): string => decodeURIComponent(new URL(url).pathname.slice(1));
@@ -23,6 +25,14 @@ const EnvSchema = z
     AUTH_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(10),
     MAX_UPLOAD_MB: z.coerce.number().int().min(1).default(25),
     MAX_DOCUMENTS_PER_USER: z.coerce.number().int().min(1).default(20),
+    CHUNK_TOKENS: z.coerce.number().int().min(100).max(480).default(300),
+    CHUNK_OVERLAP_TOKENS: z.coerce.number().int().min(0).default(50),
+    MAX_PDF_PAGES: z.coerce.number().int().min(1).default(300),
+    INGEST_QUEUE_MAX: z.coerce.number().int().min(1).default(20),
+    SUMMARY_INPUT_TOKENS: z.coerce.number().int().min(500).max(6000).default(4000),
+    LLM_TIMEOUT_MS: z.coerce.number().int().min(1).default(30_000),
+    LLM_REASONING_EFFORT: z.enum(['low', 'medium', 'high']).optional(),
+    EMBEDDING_CACHE_DIR: z.string().min(1).default(DEFAULT_EMBEDDING_CACHE_DIR),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'test' && env.TEST_DATABASE_URL === undefined) {
@@ -43,6 +53,13 @@ const EnvSchema = z
     if (env.NODE_ENV !== 'test' && env.LLM_API_KEY === undefined) {
       ctx.addIssue({ code: 'custom', path: ['LLM_API_KEY'], message: 'required outside test' });
     }
+    if (env.CHUNK_OVERLAP_TOKENS > env.CHUNK_TOKENS / 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CHUNK_OVERLAP_TOKENS'],
+        message: 'over half a chunk',
+      });
+    }
   });
 
 export type Config = Readonly<{
@@ -60,7 +77,17 @@ export type Config = Readonly<{
     baseUrl: string;
     answerModel: string;
     summaryModel: string;
+    timeoutMs: number;
+    reasoningEffort: 'low' | 'medium' | 'high' | null;
   }>;
+  ingestion: Readonly<{
+    chunkTokens: number;
+    chunkOverlapTokens: number;
+    maxPdfPages: number;
+    queueMax: number;
+    summaryInputTokens: number;
+  }>;
+  embedding: Readonly<{ cacheDir: string }>;
 }>;
 
 export class ConfigError extends Error {
@@ -93,6 +120,16 @@ export function parseEnv(source: Record<string, string | undefined>): Config {
       baseUrl: env.LLM_BASE_URL,
       answerModel: env.LLM_ANSWER_MODEL,
       summaryModel: env.LLM_SUMMARY_MODEL,
+      timeoutMs: env.LLM_TIMEOUT_MS,
+      reasoningEffort: env.LLM_REASONING_EFFORT ?? null,
     }),
+    ingestion: Object.freeze({
+      chunkTokens: env.CHUNK_TOKENS,
+      chunkOverlapTokens: env.CHUNK_OVERLAP_TOKENS,
+      maxPdfPages: env.MAX_PDF_PAGES,
+      queueMax: env.INGEST_QUEUE_MAX,
+      summaryInputTokens: env.SUMMARY_INPUT_TOKENS,
+    }),
+    embedding: Object.freeze({ cacheDir: env.EMBEDDING_CACHE_DIR }),
   });
 }

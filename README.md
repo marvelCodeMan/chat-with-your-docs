@@ -17,6 +17,7 @@ Requirements: Docker, Node.js 26 LTS, pnpm 10 (`npm i -g pnpm@10.34.10`, or core
 cp .env.example .env          # then replace every placeholder
 docker compose up db          # Postgres 16 + pgvector (also creates the chat_test database)
 pnpm install
+pnpm --filter api fetch-model # download the embedding model (~35 MB) into apps/api/.models, once
 pnpm --filter api migrate     # apply migrations to DATABASE_URL
 pnpm dev                      # api on :4000, web on :3000
 ```
@@ -29,6 +30,11 @@ pnpm verify                   # typecheck → lint → test (the pre-commit hook
 ```
 
 Every environment variable is listed with a placeholder in `.env.example`.
+
+The embedding model (`bge-small-en-v1.5`, quantised) runs inside the API process and never downloads at runtime: the
+API image bakes it in at build time, and in development `fetch-model` puts it in `apps/api/.models`. If it is missing,
+the API refuses to start and names that command. `pnpm --filter api smoke:embed` checks the real model by hand (not
+part of `pnpm test`).
 
 ## 3. How it works
 

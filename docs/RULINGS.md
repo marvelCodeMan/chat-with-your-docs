@@ -83,3 +83,13 @@ Judgement calls made inside agreed work, settled without stopping. Format:
 - Ruling: only LLM busy / unavailable / invalid-output errors make a summary "unavailable" (05 I14); any other error
   from the summary step propagates and fails the version as `INTERNAL` — a bug must not hide behind "Summary
   unavailable" — a summary-path bug costs a failed upload instead of a missing summary.
+- Ruling: every LLM HTTP error other than 429/503 (busy) and Groq's 400 `json_validate_failed` (invalid output) maps
+  to `LlmUnavailableError`, including 401/404 — the caller's policy then degrades to "Summary unavailable" or a 503
+  instead of a 500 — a wrong API key or model name looks like an outage to users; startup does not probe the LLM.
+- Ruling: a 429/503 without a usable `retry-after` header is treated as `retry-after: 20` — 20 s is the summary wait
+  cap (05 I14) and the chat `Retry-After` the specs test (06) — a provider that recovers faster is waited on longer.
+- Ruling: `LLM_REASONING_EFFORT` (06 Q19) lands with the provider in T8, not T10 — summaries go through the same
+  provider and gpt-oss spends output tokens on reasoning — none; 06 reuses it unchanged.
+- Ruling: the `onnxruntime-node` install script stays unapproved in pnpm — the CPU binaries for linux/win32/darwin
+  ship inside the package; the script only fetches optional GPU builds — none for CPU inference; pnpm prints an
+  "ignored build scripts" notice on install.

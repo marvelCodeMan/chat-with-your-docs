@@ -59,6 +59,8 @@ pnpm test                       # all tests (unit + integration + flow)
 pnpm typecheck && pnpm lint
 pnpm verify                     # typecheck → lint → test (the pre-commit hook runs this)
 pnpm --filter api migrate
+pnpm --filter api fetch-model   # embedding model into apps/api/.models (once; the Docker image bakes it in)
+pnpm --filter api smoke:embed   # manual check of the real embedding model
 ```
 Keep this list in sync with the real `package.json` scripts.
 

@@ -128,5 +128,58 @@ describe('parseEnv', () => {
     const config = parseEnv(minimal);
     expect(Object.isFrozen(config)).toBe(true);
     expect(Object.isFrozen(config.llm)).toBe(true);
+    expect(Object.isFrozen(config.ingestion)).toBe(true);
+  });
+
+  it('applies the ingestion and LLM defaults from spec 05', () => {
+    const config = parseEnv(minimal);
+    expect(config.ingestion).toEqual({
+      chunkTokens: 300,
+      chunkOverlapTokens: 50,
+      maxPdfPages: 300,
+      queueMax: 20,
+      summaryInputTokens: 4000,
+    });
+    expect(config.embedding.cacheDir).toBe('./.models');
+    expect(config.llm.timeoutMs).toBe(30_000);
+    expect(config.llm.reasoningEffort).toBeNull();
+  });
+
+  it('bounds CHUNK_TOKENS to 100-480', () => {
+    const smallOverlap = { ...minimal, CHUNK_OVERLAP_TOKENS: '10' };
+    expect(captureError({ ...smallOverlap, CHUNK_TOKENS: '99' }).variables).toEqual([
+      'CHUNK_TOKENS',
+    ]);
+    expect(captureError({ ...minimal, CHUNK_TOKENS: '481' }).variables).toEqual(['CHUNK_TOKENS']);
+    expect(parseEnv({ ...minimal, CHUNK_TOKENS: '480' }).ingestion.chunkTokens).toBe(480);
+  });
+
+  it('caps CHUNK_OVERLAP_TOKENS at half of CHUNK_TOKENS', () => {
+    const tooBig = { ...minimal, CHUNK_TOKENS: '200', CHUNK_OVERLAP_TOKENS: '101' };
+    expect(captureError(tooBig).variables).toEqual(['CHUNK_OVERLAP_TOKENS']);
+    const atHalf = { ...minimal, CHUNK_TOKENS: '200', CHUNK_OVERLAP_TOKENS: '100' };
+    expect(parseEnv(atHalf).ingestion.chunkOverlapTokens).toBe(100);
+  });
+
+  it('bounds SUMMARY_INPUT_TOKENS to 500-6000', () => {
+    expect(captureError({ ...minimal, SUMMARY_INPUT_TOKENS: '499' }).variables).toEqual([
+      'SUMMARY_INPUT_TOKENS',
+    ]);
+    expect(captureError({ ...minimal, SUMMARY_INPUT_TOKENS: '6001' }).variables).toEqual([
+      'SUMMARY_INPUT_TOKENS',
+    ]);
+  });
+
+  it('requires at least 1 for MAX_PDF_PAGES and INGEST_QUEUE_MAX', () => {
+    expect(
+      captureError({ ...minimal, MAX_PDF_PAGES: '0', INGEST_QUEUE_MAX: '0' }).variables,
+    ).toEqual(['MAX_PDF_PAGES', 'INGEST_QUEUE_MAX']);
+  });
+
+  it('accepts only low, medium or high for LLM_REASONING_EFFORT', () => {
+    expect(parseEnv({ ...minimal, LLM_REASONING_EFFORT: 'low' }).llm.reasoningEffort).toBe('low');
+    expect(captureError({ ...minimal, LLM_REASONING_EFFORT: 'max' }).variables).toEqual([
+      'LLM_REASONING_EFFORT',
+    ]);
   });
 });

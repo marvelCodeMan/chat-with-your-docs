@@ -120,3 +120,15 @@ The entry marked **README** is the one promoted to README → "Where the AI was 
   to the project directory. Each worktree also points `TEST_DATABASE_URL` at its own database in its `.env`, because
   the test setup drops and rebuilds that database on every run.
 - **Lesson:** a hook that verifies "the committed tree" must locate that tree from the event, not from the session.
+
+## 2026-12-12 · Offline embedding model loaded without a tokenizer
+
+- **What the AI did:** loaded `bge-small-en-v1.5` offline with `allowRemoteModels = false` plus the pipeline's
+  `cache_dir` / `local_files_only` options, assuming the download cache is also where offline loads look.
+- **How it was caught:** the unit tests passed (they only cover the missing-model error); the manual
+  `smoke:embed` against the real model failed with `this.tokenizer is not a function`. Probes showed the ONNX model
+  loaded but the tokenizer came back as an empty object once remote models were off.
+- **The fix:** offline loading goes through `env.localModelPath` (the library's documented offline mode), which reads
+  the same `<dir>/<model id>/` tree the download writes. `smoke:embed` now reports dim 384, related 0.72 vs
+  unrelated 0.24.
+- **Lesson:** a provider behind a fake is only verified by running the real thing once; keep the manual smoke check.

@@ -1,5 +1,10 @@
 # 05 — Ingestion
 
+> **As built (T8):** offline loading sets `env.localModelPath = EMBEDDING_CACHE_DIR` (with `allowRemoteModels =
+> false`) rather than `env.cacheDir`: with remote models off, transformers.js 4.3 ignores the cache for the tokenizer.
+> `fetch-model` takes an optional target directory (the Docker build passes one). `LLM_REASONING_EFFORT` (06 Q19) is
+> added to config here, with the provider.
+
 **Goal:** turn an uploaded file into page-numbered, table-aware, embedded chunks plus a summary and suggested
 questions. Then make it the document's active version in one transaction, or mark it `failed` with a reason a
 user can act on.
