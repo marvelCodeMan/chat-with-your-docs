@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fixturePdfs, TABLE_HEADER, TABLE_ROWS } from '../../../test/fixtures/makePdf';
 import { IngestionFailure, type FailureCode } from '../../ingestion/failures';
 import { buildLines } from './buildLines';
-import { extractPages } from './extractPages';
+import { extractPages, toPositioned, type TextContentItem } from './extractPages';
 
 const pdfs = fixturePdfs();
 const limits = { maxPdfPages: 300 };
@@ -68,5 +68,32 @@ describe('extractPages', () => {
     await extractPages(bytes, limits);
 
     expect(bytes.byteLength).toBe(pdfs.text2Pages.byteLength);
+  });
+});
+
+describe('toPositioned', () => {
+  const item = (str: string): TextContentItem => ({
+    str,
+    dir: 'ltr',
+    transform: [10, 0, 0, 10, 72, 700],
+    width: 40,
+    height: 10,
+    fontName: 'F1',
+    hasEOL: false,
+  });
+
+  it('removes NUL characters, which Postgres text cannot store', () => {
+    expect(toPositioned(item('Q3\u0000 revenue\u0000'))?.str).toBe('Q3 revenue');
+  });
+
+  it('keeps position and font size', () => {
+    expect(toPositioned(item('x'))).toEqual({
+      str: 'x',
+      x: 72,
+      y: 700,
+      width: 40,
+      fontSize: 10,
+      rotated: false,
+    });
   });
 });

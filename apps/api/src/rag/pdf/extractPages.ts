@@ -9,16 +9,17 @@ const ERRORS_ONLY = 0;
 export type PdfPage = { page: number; items: PositionedItem[] };
 
 type PdfDocument = Awaited<ReturnType<typeof getDocumentProxy>>;
-type TextContentItem = Awaited<
+export type TextContentItem = Awaited<
   ReturnType<Awaited<ReturnType<PdfDocument['getPage']>>['getTextContent']>
 >['items'][number];
 
-function toPositioned(item: TextContentItem): PositionedItem | null {
+export function toPositioned(item: TextContentItem): PositionedItem | null {
   if (!('str' in item)) return null;
   const transform: number[] = item.transform;
   const [, b = 0, c = 0, d = 0, x = 0, y = 0] = transform;
   return {
-    str: item.str,
+    // Fonts with broken glyph maps can yield NUL, which Postgres text cannot store.
+    str: item.str.replaceAll('\u0000', ''),
     x,
     y,
     width: item.width,
